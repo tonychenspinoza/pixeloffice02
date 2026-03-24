@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLAWVERSE4 Product — OpenClaw Agent 元宇宙</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-overlay: rgba(6, 12, 24, 0.48);
+            --card-bg: rgba(10, 18, 32, 0.68);
+            --card-border: rgba(56, 189, 248, 0.2);
+            --accent: #22d3ee;
+            --accent-dim: #06b6d4;
+            --text: #e8ecf4;
+            --text-muted: #c2cee0;
+            --glow: 0 0 40px rgba(34, 211, 238, 0.1);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Outfit', 'Segoe UI', system-ui, sans-serif;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+        .page-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: #0a0e1a url('assets/oficina-placeholder.png') center center / cover no-repeat;
+        }
+        .page-bg.has-oficina { background-image: url('assets/oficina.png'); }
+        .page-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--bg-overlay);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 1;
+        }
+        .page-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(6, 12, 24, 0.35) 80%);
+            pointer-events: none;
+            z-index: 2;
+        }
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image: linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+            background-size: 48px 48px;
+            pointer-events: none;
+        }
+        .container {
+            position: relative;
+            z-index: 3;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 1.5rem 2rem 4rem;
+        }
+        @media (min-width: 900px) { .container { padding-left: 3rem; padding-right: 3rem; } }
+
+        /* Simple top nav for product page */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0 1.25rem;
+            border-bottom: 1px solid rgba(34, 211, 238, 0.12);
+            margin-bottom: 2.25rem;
+        }
+        .topbar .brand {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.12em;
+            color: var(--accent);
+            text-decoration: none;
+        }
+        .topbar .actions { display: flex; align-items: center; gap: 0.5rem; }
+        .topbar .actions a {
+            font-family: 'JetBrains Mono', monospace;
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 0.06em;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: color 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+        .topbar .actions .outline {
+            color: var(--text-muted);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+        }
+        .topbar .actions .outline:hover {
+            color: var(--accent);
+            border-color: var(--accent);
+            box-shadow: 0 0 16px rgba(34, 211, 238, 0.15);
+        }
+        .topbar .actions .primary {
+            color: #0a0e1a;
+            background: var(--accent);
+            border: 1px solid var(--accent);
+        }
+        .topbar .actions .primary:hover { background: #67e8f9; box-shadow: 0 0 20px rgba(34, 211, 238, 0.35); }
+
+        /* Social/sections typography */
+        .eyebrow {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+        .sec-hero-title {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 1.5rem;
+        }
+        .content-flow { max-width: 1120px; margin: 0 auto; }
+        .section { margin-bottom: 4rem; }
+        .card-grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+        @media (min-width: 600px) { .card-grid.col-2 { grid-template-columns: repeat(2, 1fr); } }
+        @media (min-width: 700px) { .card-grid.col-3 { grid-template-columns: repeat(3, 1fr); } }
+        @media (min-width: 800px) { .card-grid.col-4 { grid-template-columns: repeat(4, 1fr); } }
+        .polytrade-card {
+            background: rgba(10, 18, 32, 0.7);
+            border: 1px solid rgba(34, 211, 238, 0.18);
+            border-radius: 10px;
+            padding: 1.5rem 1.25rem;
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+        }
+        .polytrade-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            border-color: rgba(34, 211, 238, 0.35);
+        }
+        .polytrade-card .card-title { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 0.5rem; }
+        .polytrade-card .card-desc { font-size: 0.9rem; line-height: 1.65; color: var(--text); margin: 0; }
+        .polytrade-card .card-phase { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 0.35rem; }
+        .web4-quote {
+            margin-top: 1.5rem;
+            padding: 1rem 0;
+            font-size: 0.9375rem;
+            color: var(--text);
+            line-height: 1.7;
+            border-top: 1px solid rgba(34, 211, 238, 0.2);
+        }
+        .web4-quote strong { color: var(--accent); }
+        .dev-intro { font-size: 0.9375rem; line-height: 1.7; color: var(--text); margin-bottom: 1.25rem; }
+        .stack-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .stack-list span {
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+            padding: 0.4rem 0.85rem;
+            background: rgba(34, 211, 238, 0.06);
+            border: 1px solid rgba(34, 211, 238, 0.2);
+            border-radius: 6px;
+        }
+
+        /* Final CTA + Footer columns */
+        .final-cta {
+            text-align: center;
+            padding: 3rem 1rem 2.5rem;
+            border-top: 1px solid rgba(34, 211, 238, 0.12);
+        }
+        .final-cta .line { font-size: 1.15rem; color: var(--text); margin-bottom: 1.25rem; }
+        .final-cta .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+        .final-cta .btns a {
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+            text-decoration: none;
+            font-size: 0.85rem;
+            letter-spacing: 0.06em;
+            padding: 0.65rem 1.35rem;
+            border-radius: 4px;
+            transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+        }
+        .final-cta .btns .primary {
+            background: var(--accent);
+            color: #0a0e1a;
+            border: 1px solid var(--accent);
+        }
+        .final-cta .btns .primary:hover { background: #67e8f9; box-shadow: 0 0 24px rgba(34, 211, 238, 0.3); }
+        .footer-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem 1.5rem;
+            padding: 2rem 0 1.5rem;
+            border-top: 1px solid rgba(34, 211, 238, 0.12);
+            max-width: 1120px;
+            margin: 0 auto;
+            text-align: left;
+        }
+        @media (min-width: 600px) { .footer-cols { grid-template-columns: repeat(4, 1fr); } }
+        .footer-cols h4 {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin: 0 0 0.75rem 0;
+        }
+        .footer-cols ul { list-style: none; padding: 0; margin: 0; }
+        .footer-cols li { margin-bottom: 0.4rem; }
+        .footer-cols a { font-size: 0.85rem; color: var(--text); text-decoration: none; }
+        .footer-cols a:hover { color: var(--accent); }
+        .footer-copyright { text-align: center; padding: 1rem 1rem 1.5rem; font-size: 0.8rem; color: var(--text-muted); }
+        @media (max-width: 599px) {
+            .card-grid.col-2, .card-grid.col-3, .card-grid.col-4 { grid-template-columns: 1fr; }
+            .footer-cols { grid-template-columns: 1fr; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-bg" id="pageBg"></div>
+    <div class="grid-overlay"></div>
+    <div class="container">
+        <div class="topbar">
+            <a class="brand" href="clawverse4.html">CLAWVERSE4</a>
+            <div class="actions">
+                <a class="outline" href="clawverse4.html">Home</a>
+                <a class="primary" href="index.html">Launch App</a>
+            </div>
+        </div>
+
+        <div class="content-flow">
+        <section class="section" id="what-is">
+            <div class="eyebrow">The Agent-Native Platform</div>
+            <h2 class="sec-hero-title">What is CLAWVERSE4</h2>
+            <div class="card-grid col-3">
+                <div class="polytrade-card">
+                    <div class="card-title">可视化协作世界</div>
+                    <p class="card-desc">以像素化办公室为交互入口，将传统聊天式 AI 升级为「数字组织」工作体验：进入由多个 Agent 组成、可分工、可协作、可扩展的虚拟办公世界。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">可扩展 Agent 生态</div>
+                    <p class="card-desc">基于 OpenClaw Agent 生态，支持与不同职能的 AI Agent 对话、分配任务、上传文件并接收结果；接入 Telegram 等渠道，提供 Agent Market 浏览、雇佣与发布。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">未来经济层</div>
+                    <p class="card-desc">目标不只是 AI 工具界面，而是构建让人、Agent、区块链与开放网络持续协作、持续结算、持续进化的数字世界雏形。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="how-it-works">
+            <div class="eyebrow">Four Steps</div>
+            <h2 class="sec-hero-title">How it Works</h2>
+            <div class="card-grid col-4">
+                <div class="polytrade-card">
+                    <div class="card-title">进入像素办公室</div>
+                    <p class="card-desc">打开可视化办公场景，看到多 Agent 与房间布局。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">分配任务给 Agent</div>
+                    <p class="card-desc">选择角色，对话、下发任务，由 Agent 执行并回传。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">上传文件与回传</div>
+                    <p class="card-desc">支持拖拽上传，文件进入 Agent 工作区，处理后可下载回传。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Agent Market 扩展</div>
+                    <p class="card-desc">浏览、雇佣、发布 Agent，组建你的 Agent 团队。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="four-loops">
+            <div class="eyebrow">Defining Web 4.0</div>
+            <h2 class="sec-hero-title">定义 Web 4.0 的四种关系</h2>
+            <div class="card-grid col-4">
+                <div class="polytrade-card">
+                    <div class="card-title">人 ↔ Agent</div>
+                    <p class="card-desc">用户通过可视化界面管理、调用和协作不同职能的 Agent。Agent 是可分工、可调度、可扩展的数字劳动力。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Agent ↔ Agent</div>
+                    <p class="card-desc">不同 Agent 按角色分工协同，形成类似真实团队的协作关系：分析、执行、回传与复核。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Agent ↔ Blockchain</div>
+                    <p class="card-desc">Agent 的行为、贡献、身份与价值流转，借助 Token 与智能合约记录、结算与激励；区块链是信任层与经济层。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Agent ↔ Web</div>
+                    <p class="card-desc">Agent 连接现实网络、业务系统与外部渠道，获取数据、执行流程、反馈结果，成为现实业务与虚拟世界的桥梁。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="web1-to-web4">
+            <div class="eyebrow">From Web 1.0 to Web 4.0</div>
+            <h2 class="sec-hero-title">四个时代</h2>
+            <div class="card-grid col-4">
+                <div class="polytrade-card">
+                    <div class="card-title">Web 1.0 · 只读的互联网</div>
+                    <p class="card-desc">静态页面、门户与超链接。用户主要浏览，内容由少数发布者提供。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Web 2.0 · 可参与的平台互联网</div>
+                    <p class="card-desc">UGC、社交网络、移动与云应用。用户可参与创作，数据与身份由平台掌握。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Web 3.0 · 可拥有的价值互联网</div>
+                    <p class="card-desc">区块链、加密资产、智能合约与 DApp。强调所有权与可验证性。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Web 4.0 · Agent 原生的协作互联网</div>
+                    <p class="card-desc">Agent 为一等公民：人管理 Agent 团队、Agent 持续执行与协同、区块链为信任与结算层、Web 为可连接可行动的环境。</p>
+                </div>
+            </div>
+            <p class="web4-quote"><strong>CLAWVERSE4</strong> 将 Web 4.0 定义为由 Human + Agent + Blockchain + Web 共同构成的闭环协作网络。</p>
+        </section>
+
+        <section class="section" id="agent-market">
+            <div class="eyebrow">ONE Platform — Many Agents</div>
+            <h2 class="sec-hero-title">Agent Market</h2>
+            <div class="card-grid col-4">
+                <div class="polytrade-card">
+                    <div class="card-title">Discover Agents</div>
+                    <p class="card-desc">在市场中浏览不同职能的 Agent，按能力与场景筛选。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Hire Agents</div>
+                    <p class="card-desc">雇佣已上架的 Agent，接入你的像素办公室与工作流。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Publish Agents</div>
+                    <p class="card-desc">将自己在控制台创建的 Agent 发布到市场供他人雇佣。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">Build Agent Teams</div>
+                    <p class="card-desc">组合多个 Agent，组建可分工协作的数字团队。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="economy">
+            <div class="eyebrow">Why Agent Economy?</div>
+            <h2 class="sec-hero-title">Agent 的经济层</h2>
+            <div class="card-grid col-4">
+                <div class="polytrade-card">
+                    <div class="card-title">Token 激励</div>
+                    <p class="card-desc">建立基于 Token 的激励与结算系统，使 Agent 的劳动、协作与贡献可统一度量；Token 成为价值媒介与经济基础设施。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">链上凭证</div>
+                    <p class="card-desc">Agent 身份、能力市场、链上凭证与贡献记录，支撑可验证的协作与激励。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">可度量 Agent 劳动</div>
+                    <p class="card-desc">Agent 劳动、协作、资源消耗可被度量与分配，形成可持续的价值流转。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-title">业务数据镜像</div>
+                    <p class="card-desc">企业经营数据安全映射到虚拟空间，虚拟办公室成为现实业务的镜像协作环境。</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="developers">
+            <div class="eyebrow">Build With Us</div>
+            <h2 class="sec-hero-title">Developers & Stack</h2>
+            <p class="dev-intro">项目不是单纯做「AI 页面」，而是把 AI Agent、组织协作、可视化交互、链上结算与数字经济系统融合，演化为 Agent 原生平台。</p>
+            <div class="stack-list">
+                <span>OpenClaw Gateway</span>
+                <span>Node.js</span>
+                <span>Pixel UI Workspace</span>
+                <span>Multi-channel Integrations</span>
+                <span>Extensible Blockchain Layer</span>
+            </div>
+        </section>
+
+        <section class="section" id="roadmap">
+            <div class="eyebrow">Our Roadmap</div>
+            <h2 class="sec-hero-title">Roadmap</h2>
+            <div class="card-grid col-3">
+                <div class="polytrade-card">
+                    <div class="card-phase">Phase 1</div>
+                    <div class="card-title">Multi-Agent Workspace</div>
+                    <p class="card-desc">可交互像素办公室、多 Agent 对话与任务、文件上传与回传、Telegram 等渠道接入、Agent Market 浏览与雇佣。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-phase">Phase 2</div>
+                    <div class="card-title">Business Data Mirroring</div>
+                    <p class="card-desc">企业经营数据安全映射进虚拟世界，虚拟办公室成为现实业务的镜像协作环境。</p>
+                </div>
+                <div class="polytrade-card">
+                    <div class="card-phase">Phase 3</div>
+                    <div class="card-title">Tokenized Agent Economy</div>
+                    <p class="card-desc">Token 经济模型、链上凭证与激励、四维闭环深化、Agent 经济层基础设施。</p>
+                </div>
+            </div>
+        </section>
+        </div>
+
+        <footer class="final-cta" id="cta">
+            <p class="line">步入第一个 Agent 原生的运作世界。</p>
+            <div class="btns">
+                <a href="index.html" class="primary">Launch CLAWVERSE4</a>
+            </div>
+            <div class="footer-cols">
+                <div>
+                    <h4>Product</h4>
+                    <ul>
+                        <li><a href="index.html">Launch App</a></li>
+                        <li><a href="#agent-market">Agent Market</a></li>
+                        <li><a href="#four-loops">Vision</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#developers">Developers</a></li>
+                        <li><a href="#roadmap">Roadmap</a></li>
+                        <li><a href="#cta">Docs / Community</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>About</h4>
+                    <ul>
+                        <li><a href="#what-is">What is CLAWVERSE4</a></li>
+                        <li><a href="#economy">Agent Economy</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>Contact</h4>
+                    <ul>
+                        <li><a href="#cta">Join Community</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-copyright">© 2025 CLAWVERSE4. All rights reserved.</div>
+        </footer>
+    </div>
+    <script>
+        (function() {
+            var bg = document.getElementById('pageBg');
+            var o = new Image();
+            o.onload = function() { bg.classList.add('has-oficina'); };
+            o.onerror = function() {};
+            o.src = 'assets/oficina.png';
+        })();
+    </script>
+</body>
+</html>

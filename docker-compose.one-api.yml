@@ -1,0 +1,22 @@
+# One API - LLM API 管理 & 分发系统
+# 支持 OpenAI、Claude、Gemini、DeepSeek、文心一言、通义千问等，统一 API 适配
+# 文档: https://github.com/songquanpeng/one-api
+
+services:
+  one-api:
+    image: justsong/one-api
+    container_name: one-api
+    restart: always
+    ports:
+      - "3001:3000"   # 宿主机 3001，容器内 3000（若 3000 空闲可改为 "3000:3000"）
+    environment:
+      - TZ=Asia/Shanghai
+      # 首次启动后请用 root / 123456 登录并立即修改密码
+      # 可选：使用 MySQL 时取消注释并填写
+      # - SQL_DSN=root:password@tcp(mysql:3306)/oneapi
+    volumes:
+      - one-api-data:/data
+    # 若拉取镜像失败可改用: image: ghcr.io/songquanpeng/one-api
+
+volumes:
+  one-api-data:

@@ -74,6 +74,29 @@ services/pixel
 - Leave the password blank only for kiosk demos.
 - Each save from the dashboard rewrites `data/agents.json` + `data/map.json`.
 
+## 🗺️ 房间与碰撞编辑 (Room & collision editing)
+
+在控制台 (`dashboard.html`) 登录后，切换到 **「碰撞与房间 (AI)」** 标签页，可编辑地图碰撞与 AI 房间映射。
+
+### 绘制房间 (Paint Rooms)
+
+1. 点击 **「绘制房间 (AI)」** 按钮，启用房间画笔。
+2. 在下方房间列表中 **点选一个房间**（会显示「绘制中」）。
+3. 在左侧小地图上 **点击或拖拽** 格子，把该区域“涂”成该房间；涂过的格子会显示该房间的颜色。
+4. 若涂到其他房间的格子，会从那个房间中移除该格，归到当前选中的房间。
+5. 在控制台点 **「保存」** 后，房间数据会写入 `data/map.json` / `data/pixel_rooms.json`，主界面「全员去 XXX」等逻辑会按这些区域生效。
+
+### 新房间 (+ 新房间)
+
+1. 在「碰撞与房间 (AI)」右侧面板底部，点击 **「+ 新房间」**。
+2. 会新增一个房间（如 Zone 1、Zone 2…），并自动选中该房间、启用房间画笔。
+3. 直接在左侧小地图上点击/拖拽即可为这个新房间绘制区域；可点击房间名旁的编辑图标改名。
+4. 保存后，新房间会出现在主界面的地点列表中，角色也可在控制台里指定「默认房间」为该新房间。
+
+### 碰撞地图 (Terrain brush)
+
+同一标签页左侧可切换「地形」画笔（墙/地板/门等），用于编辑 `collision` 地图，控制角色可行走区域，与「绘制房间」互不冲突：先画好地形，再为各区域绑定房间即可。
+
 ## 🕹️ REST API cheat sheet
 
 | Method | Endpoint | Description |
@@ -118,9 +141,24 @@ All scripts read `.env`, respect `PIXEL_DATA_DIR` and append to `pixel_actions.j
 
 See [CREDITS.md](CREDITS.md) for a handy table you can keep updated.
 
+## 🔌 One API（LLM 统一管理与分发）
+
+可选：使用 [One API](https://github.com/songquanpeng/one-api) 作为大模型 API 管理 & 分发系统，统一支持 OpenAI、Claude、Google Gemini、DeepSeek、文心一言、通义千问等，便于 key 管理与二次分发。
+
+**一键部署：**
+
+```bash
+docker compose -f docker-compose.one-api.yml up -d
+```
+
+- 访问 **http://localhost:3001**，默认账号 `root` / 密码 `123456`（登录后务必修改）。
+- 在「渠道」中添加各厂商 API Key，在「令牌」中创建访问令牌即可对外提供统一 API。
+- 详细步骤与对接说明见 [docs/ONE_API.md](docs/ONE_API.md)。
+
 ## 📦 Deploy notes
 
 - Local demo: `npm start`.
+- One API（可选）: `docker compose -f docker-compose.one-api.yml up -d` → http://localhost:3001
 - Remote share: e.g. `cloudflared tunnel --url http://127.0.0.1:19000` (or any reverse proxy you prefer).
 - `.gitignore` already skips `.env`, `node_modules`, `data/`, backups and temp logs.
 

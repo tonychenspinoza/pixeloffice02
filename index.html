@@ -1,9 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Oficina Pixel Art - Personaje Random</title>
+    <title>Pixel Art Office</title>
+    <span data-i18n-title-page="title" class="hidden" aria-hidden="true"></span>
+    <script src="i18n.js"></script>
+    <script src="models.js"></script>
     <style>
         body {
             margin: 0;
@@ -28,15 +31,15 @@
             image-rendering: crisp-edges;
             background: #e8e4d9;
         }
-        
+
         #ui {
             position: absolute;
             top: 10px;
             left: 10px;
-            background: rgba(0,0,0,0.8);
+            background: transparent;
             color: #fff;
-            padding: 10px;
-            border-radius: 5px;
+            padding: 0;
+            border-radius: 0;
             font-size: 12px;
             pointer-events: none;
         }
@@ -53,82 +56,451 @@
             visibility: visible !important;
             opacity: 1 !important;
         }
-        
+        .token-pill-office { min-width: 2rem; padding: 2px 6px; border-radius: 9999px; font-size: 11px; font-weight: 500; background: #4b5563; color: #d1d5db; }
+        #officeModelDropdown .model-option { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; cursor: pointer; font-size: 12px; color: #e5e7eb; transition: background 0.15s; }
+        #officeModelDropdown .model-option:hover { background: #374151; }
+        #officeModelDropdown .model-option.selected { background: #4b5563; }
+        #officeModelDropdown .model-option .pill { flex-shrink: 0; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 500; background: #6b7280; color: #d1d5db; }
+        #officeModelDropdown .model-option.selected .pill { background: #9ca3af; color: #1f2937; }
+
+        /* Hacker-world style auth pill (red/blue halves) */
+        #authPill {
+            width: 134px;
+            height: 44px;
+            border-radius: 9999px;
+            border: 1px solid rgba(255,255,255,0.12);
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                0 14px 26px rgba(0,0,0,0.40),
+                0 0 0 6px rgba(148,163,184,0.045),
+                0 0 22px rgba(148,163,184,0.07),
+                inset 0 1px 0 rgba(255,255,255,0.12),
+                inset 0 -10px 18px rgba(0,0,0,0.24);
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 120ms ease, box-shadow 160ms ease;
+        }
+        /* Outer capsule rim + end-caps glow */
+        #authPill::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 10% 50%, rgba(255,255,255,0.80), rgba(255,255,255,0.0) 52%),
+                radial-gradient(circle at 90% 50%, rgba(255,255,255,0.65), rgba(255,255,255,0.0) 55%),
+                linear-gradient(
+                    180deg,
+                    rgba(255,255,255,0.55) 0%,
+                    rgba(255,255,255,0.10) 30%,
+                    rgba(0,0,0,0.22) 100%
+                );
+            opacity: 0.65;
+        }
+        #authPill::after {
+            content: '';
+            position: absolute;
+            inset: 1px;
+            z-index: 0;
+            pointer-events: none;
+            border-radius: 9999px;
+            box-shadow:
+                inset 0 0 0 2px rgba(255,255,255,0.08),
+                inset 0 -2px 0 rgba(0,0,0,0.14);
+        }
+        #authPill .auth-pill-bg {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            z-index: 0;
+            background-image: url('assets/image.png');
+            background-repeat: no-repeat;
+            background-position: 50% 52%;
+            /* 让图片胶囊区域更贴合按钮宽扁比例 */
+            background-size: 290% 200%;
+
+            /* 默认：灰色胶囊（鼠标未悬停） */
+            filter: grayscale(1) saturate(0) brightness(0.92) contrast(0.82);
+            opacity: 0.92;
+
+            transition: filter 180ms ease;
+        }
+        #authPill .auth-pill-seam {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-1px);
+            background: linear-gradient(
+                180deg,
+                rgba(255,255,255,0.35) 0%,
+                rgba(0,0,0,0.35) 55%,
+                rgba(255,255,255,0.18) 100%
+            );
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
+            transition: background 160ms ease;
+        }
+        #authPill .auth-pill-gloss {
+            position: absolute;
+            inset: 0;
+            border-radius: 9999px;
+            background: linear-gradient(
+                180deg,
+                rgba(255,255,255,0.55) 0%,
+                rgba(255,255,255,0.12) 32%,
+                rgba(0,0,0,0.18) 100%
+            );
+            mix-blend-mode: overlay;
+            opacity: 0.58;
+            pointer-events: none;
+        }
+        #authPill .auth-pill-content {
+            position: relative;
+            z-index: 1; /* above pseudo-elements */
+            height: 100%;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding: 0;
+        }
+        #authPill .auth-pill-label {
+            display: none;
+        }
+        #authPill .auth-pill-badge {
+            display: none;
+        }
+        #authPill:hover {
+            transform: translateY(-1px);
+            box-shadow:
+                0 22px 45px rgba(0,0,0,0.60),
+                inset 0 2px 8px rgba(255,255,255,0.22),
+                inset 0 -10px 20px rgba(0,0,0,0.42);
+        }
+        #authPill:hover::before {
+            opacity: 0.9;
+        }
+        #authPill:hover .auth-pill-bg {
+            /* 悬停：恢复红左蓝右发光效果 */
+            filter: grayscale(0) saturate(1.25) brightness(1.05) contrast(1.08);
+        }
+        #authPill:hover .auth-pill-seam {
+            background: linear-gradient(
+                180deg,
+                rgba(255,255,255,0.55) 0%,
+                rgba(0,0,0,0.25) 55%,
+                rgba(255,255,255,0.25) 100%
+            );
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.14),
+                0 0 18px rgba(59,130,246,0.35),
+                0 0 18px rgba(239,68,68,0.35);
+        }
     </style>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body>
-    <div id="gameContainer">
-        <canvas id="gameCanvas" width="640" height="800"></canvas>
-        <div id="ui">
-            <div>Tiempo: <span id="timer">0</span>s</div>
+    <div id="leftColumn" class="flex flex-col gap-4">
+        <div id="gameContainer">
+            <canvas id="gameCanvas" width="640" height="800"></canvas>
+            <div id="ui">
+                <div class="relative flex flex-col gap-2">
+                    <!-- Red/Blue Auth Pill -->
+                    <button
+                        type="button"
+                        id="authPill"
+                        aria-controls="economyDrawer"
+                        aria-expanded="false"
+                        class="pointer-events-auto select-none cursor-pointer inline-flex relative w-fit items-center"
+                    >
+                        <span class="auth-pill-bg" aria-hidden="true"></span>
+                        <span class="auth-pill-seam" aria-hidden="true"></span>
+                        <span class="auth-pill-gloss" aria-hidden="true"></span>
+
+                        <span class="auth-pill-content">
+                            <span class="auth-pill-label">Authorize &amp; Import</span>
+                            <span id="authPillBadge" class="auth-pill-badge">未授权</span>
+                        </span>
+                    </button>
+
+                    <!-- Economy Drawer -->
+                    <div
+                        id="economyDrawer"
+                        class="hidden pointer-events-auto absolute top-10 left-0 w-[320px] max-w-[80vw] max-h-[420px] overflow-y-auto z-[70] rounded-lg border border-gray-700 bg-gray-900/90 backdrop-blur p-3 shadow-xl"
+                        role="region"
+                        aria-label="Economy"
+                    >
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="text-xs font-bold text-amber-300 shrink-0">Economy</span>
+                                <span class="text-[10px] text-gray-400 truncate">Gross / Profit Token / Balance</span>
+                            </div>
+                            <button type="button" id="economyDrawerClose" class="pointer-events-auto text-gray-300 hover:text-white px-2 py-1 rounded border border-gray-700 bg-gray-800/60">✕</button>
+                        </div>
+
+                        <div class="mt-3 space-y-2">
+                            <label class="block text-[10px] text-gray-300">
+                                <span class="font-semibold">sellerId</span>
+                                <input
+                                    id="economySellerId"
+                                    type="text"
+                                    inputmode="numeric"
+                                    class="mt-1 w-full bg-gray-950/60 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500"
+                                    placeholder="例如：seller_123"
+                                />
+                            </label>
+
+                            <label class="block text-[10px] text-gray-300">
+                                <span class="font-semibold">平台</span>
+                                <select
+                                    id="economyPlatform"
+                                    class="mt-1 w-full bg-gray-950/60 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-100 focus:outline-none focus:border-emerald-500"
+                                >
+                                    <option value="amazon">Amazon</option>
+                                </select>
+                            </label>
+
+                            <div class="flex gap-2">
+                                <button
+                                    type="button"
+                                    id="economyAmazonAuthBtn"
+                                    class="pointer-events-auto flex-1 text-[11px] px-2.5 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-600"
+                                >
+                                    授权链接
+                                </button>
+                                <button
+                                    type="button"
+                                    id="economyAmazonRefreshBtn"
+                                    class="pointer-events-auto text-[11px] px-2.5 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-gray-100 border border-gray-600"
+                                >
+                                    刷新状态
+                                </button>
+                            </div>
+
+                            <button
+                                type="button"
+                                id="economyAmazonSyncBtn"
+                                class="pointer-events-auto w-full text-[11px] px-2.5 py-1.5 rounded bg-blue-700 hover:bg-blue-600 text-white border border-blue-600"
+                            >
+                                同步数据
+                            </button>
+
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                <div class="rounded-lg border border-gray-700 bg-gray-800/50 p-2">
+                                    <div class="text-[10px] text-gray-400">Gross Sales</div>
+                                    <div id="economyGrossSales" class="text-[12px] font-bold text-gray-100 mt-1">—</div>
+                                </div>
+                                <div class="rounded-lg border border-gray-700 bg-gray-800/50 p-2">
+                                    <div class="text-[10px] text-gray-400">Profit Token</div>
+                                    <div id="economyProfitToken" class="text-[12px] font-bold text-gray-100 mt-1">—</div>
+                                </div>
+                                <div class="rounded-lg border border-gray-700 bg-gray-800/50 p-2">
+                                    <div class="text-[10px] text-gray-400">Token Balance</div>
+                                    <div id="economyTokenBalance" class="text-[12px] font-bold text-gray-100 mt-1">—</div>
+                                </div>
+                            </div>
+
+                            <div id="economyDrawerError" class="hidden text-[11px] text-red-400 mt-1"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market room under canvas (深色系，与右侧控制面板一致) -->
+        <div id="marketRoom" class="w-[640px] rounded-lg border border-gray-700 bg-gray-800 shadow-xl overflow-hidden">
+            <div class="flex items-center justify-between gap-2 px-3 py-2 border-b border-gray-700 bg-gray-900/80">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-sm font-bold text-blue-400 shrink-0" data-i18n="market_title">Agent 市场</span>
+                    <input id="marketSearch" type="text" class="flex-1 min-w-[120px] bg-gray-950 border border-gray-600 rounded px-2 py-1 text-[11px] text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500" placeholder="搜索 agent..." data-i18n="market_search_ph" data-i18n-placeholder="1">
+                </div>
+                <button id="marketPublishBtn" type="button" class="shrink-0 text-[11px] px-2 py-1 rounded bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-600" data-i18n="market_publish_btn">发布</button>
+            </div>
+            <div class="flex min-h-[260px] max-h-[360px]">
+                <div class="w-40 border-r border-gray-700 bg-gray-900/60 p-2 overflow-y-auto" id="marketModuleList"></div>
+                <div class="flex-1 p-2 overflow-y-auto bg-gray-800/80" id="marketAgentGrid"></div>
+            </div>
+            <div class="px-3 py-2 border-t border-gray-700 bg-gray-900/60 text-[10px] text-gray-400" id="marketHint" data-i18n="market_hint">选择一个模块查看可雇佣的 agent。</div>
+        </div>
+
+        <!-- Publish modal (MVP: metadata only) -->
+        <div id="marketPublishModal" class="hidden fixed inset-0 z-[80] items-center justify-center bg-black/60">
+            <div class="w-[560px] max-w-[92vw] rounded-lg border border-gray-700 bg-gray-900 shadow-2xl overflow-hidden">
+                <div class="flex items-center justify-between px-3 py-2 border-b border-gray-700">
+                    <div class="text-sm font-bold text-emerald-300" data-i18n="market_publish_title">发布 Agent</div>
+                    <button type="button" id="marketPublishClose" class="text-gray-400 hover:text-gray-200 px-2 py-1">✕</button>
+                </div>
+                <form id="marketPublishForm" class="p-3 space-y-2">
+                    <label class="block text-[11px] text-gray-300">
+                        <span data-i18n="market_publish_select_agent">选择要发布的 Agent（仅限控制台创建的角色）</span>
+                        <select id="marketFieldMyAgent" class="mt-1 w-full bg-gray-950/60 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-100 focus:outline-none focus:border-emerald-500">
+                            <option value="">— 请选择 —</option>
+                        </select>
+                        <p class="text-[10px] text-gray-500 mt-0.5" data-i18n="market_publish_select_hint">雇佣来的 Agent 不能发布，只能选择在控制台自己创建的角色。</p>
+                        <p id="marketPublishNoAgents" class="hidden text-[11px] text-amber-400 mt-1" data-i18n="market_publish_no_agents">没有可发布的 Agent，请在控制台先创建角色。</p>
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="block text-[11px] text-gray-300">
+                            <span data-i18n="market_field_module">模块</span>
+                            <select id="marketFieldModule" class="mt-1 w-full bg-gray-950/60 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-100 focus:outline-none focus:border-emerald-500"></select>
+                        </label>
+                        <label class="block text-[11px] text-gray-300">
+                            <span data-i18n="market_field_avatar">造型</span>
+                            <select id="marketFieldAvatar" class="mt-1 w-full bg-gray-950/60 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-100 focus:outline-none focus:border-emerald-500">
+                                <option value="0">char_0</option>
+                                <option value="1">char_1</option>
+                                <option value="2">char_2</option>
+                                <option value="3">char_3</option>
+                                <option value="4">char_4</option>
+                                <option value="5">char_5</option>
+                            </select>
+                        </label>
+                    </div>
+                    <label class="block text-[11px] text-gray-300">
+                        <span data-i18n="market_field_name">名称</span>
+                        <input id="marketFieldName" class="mt-1 w-full bg-gray-950/60 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500" placeholder="例如：广告分析 Agent" data-i18n="market_field_name_ph" data-i18n-placeholder="1" required>
+                    </label>
+                    <label class="block text-[11px] text-gray-300">
+                        <span data-i18n="market_field_summary">简介</span>
+                        <textarea id="marketFieldSummary" rows="3" class="mt-1 w-full bg-gray-950/60 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500 resize-y" placeholder="一句话说明它擅长什么…" data-i18n="market_field_summary_ph" data-i18n-placeholder="1"></textarea>
+                    </label>
+                    <label class="block text-[11px] text-gray-300">
+                        <span data-i18n="market_field_skills">技能标签（逗号分隔）</span>
+                        <input id="marketFieldSkills" class="mt-1 w-full bg-gray-950/60 border border-gray-700 rounded px-2 py-1 text-[11px] text-gray-100 placeholder-gray-500 focus:outline-none focus:border-emerald-500" placeholder="例如：ACOS, 搜索词, 报表" data-i18n="market_field_skills_ph" data-i18n-placeholder="1">
+                    </label>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" id="marketPublishCancel" class="text-[11px] px-3 py-1.5 rounded bg-gray-700 hover:bg-gray-600 text-gray-100 border border-gray-600" data-i18n="cancel">取消</button>
+                        <button type="submit" class="text-[11px] px-3 py-1.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-600" data-i18n="market_publish_submit">上架</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
     <!-- Panel de control interactivo -->
-    <div id="controlPanel" class="bg-gray-800 rounded-lg shadow-xl w-96 flex flex-col h-[800px] border border-gray-700">
+    <div id="controlPanel" class="bg-gray-800 rounded-lg shadow-xl w-96 flex flex-col border border-gray-700 min-h-[800px] h-[calc(100vh-40px)] max-h-[min(100vh-40px,1280px)] shrink-0">
         
         <!-- Pestañas -->
         <div class="flex border-b border-gray-700 bg-gray-900 rounded-t-lg">
             <button id="tabChat" class="flex-1 py-3 text-sm font-bold text-blue-400 border-b-2 border-blue-400 flex items-center justify-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
-                AI Director
+                <span data-i18n="tab_chat_roles"></span>
             </button>
             <button id="tabLog" class="flex-1 py-3 text-sm font-bold text-gray-400 hover:text-gray-200 flex items-center justify-center gap-2 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                Log
+                <span data-i18n="tab_log"></span>
             </button>
             <a href="dashboard.html" target="_blank" id="tabDashboard" class="flex-1 py-3 text-sm font-bold text-gray-400 hover:text-gray-200 flex items-center justify-center gap-2 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-                Dashboard
+                <span data-i18n="tab_dashboard"></span>
             </a>
         </div>
 
         <!-- Vista del Chat Secundario -->
-        <div id="viewChat" class="flex flex-col flex-1 overflow-hidden">
-            <div class="flex-1 p-4 overflow-y-auto" id="chatHistory">
-                <div class="mb-4 text-xs text-gray-500 text-center border-b border-gray-700 pb-2">
-                    Sesión iniciada. Pide a los personajes que hagan tareas.
+        <div id="viewChat" class="flex flex-col flex-1 overflow-hidden min-h-0">
+            <div class="shrink-0 px-3 py-2.5 border-b border-gray-700 bg-gray-800/90">
+                <div id="chatHeaderTools" class="rounded-md border border-gray-600 bg-gray-900/60 p-2.5 space-y-2">
+                    <div id="chatModelRow" class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-semibold text-emerald-400/90 shrink-0" data-i18n="chat_header_title">与角色对话</span>
+                        <span class="text-xs text-gray-500 shrink-0" id="chatModelLabel">模型</span>
+                        <div class="relative flex-1 min-w-[140px] max-w-[220px]" id="officeModelWrap">
+                            <button type="button" id="officeModelTrigger" class="w-full flex items-center justify-between gap-1.5 bg-gray-900 border border-gray-600 text-gray-200 text-xs px-2.5 py-1.5 rounded focus:outline-none focus:border-emerald-500 text-left">
+                                <span id="officeModelTriggerName" class="truncate">—</span>
+                                <span id="officeModelTriggerPill" class="token-pill-office shrink-0 text-gray-500 bg-gray-600 px-2 py-0.5 rounded-full text-xs">1x</span>
+                            </button>
+                            <div id="officeModelDropdown" class="hidden absolute top-full left-0 right-0 mt-0.5 z-[60] rounded-lg border border-gray-600 bg-gray-800 shadow-xl max-h-64 overflow-y-auto">
+                                <div id="officeModelDropdownList"></div>
+                            </div>
+                        </div>
+                        <a href="purchase.html" target="_blank" rel="noopener" id="chatGetModelLink" class="get-model-pill inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap bg-rose-100 border border-rose-300 text-rose-700 hover:bg-rose-200 shrink-0">
+                            <span id="chatGetModelLinkText">获取模型能力</span>
+                        </a>
+                    </div>
+                    <div class="flex flex-wrap items-start gap-1.5 pt-1.5 border-t border-gray-700/60">
+                        <span class="text-xs text-gray-500 shrink-0 leading-7" data-i18n="chat_pick_role_short">角色</span>
+                        <div id="chatAgentPickList" class="flex flex-wrap gap-1.5 flex-1 min-w-0"></div>
+                    </div>
+                    <p id="chatAgentPickHint" class="text-[10px] text-gray-500 hidden leading-tight">若列表为空：请到控制台为角色勾选 OpenClaw 并点「分配工作环境」。</p>
                 </div>
-                
+            </div>
+            <div class="flex-1 min-h-0 p-4 overflow-y-auto" id="chatHistory">
                 <div class="space-y-4" id="chatMessages">
                     <div class="flex flex-col bg-gray-700/50 p-3 rounded-lg border border-gray-600/50 w-4/5">
-                        <span class="text-[10px] text-purple-400 font-bold uppercase tracking-wider mb-1">Guía del sistema</span>
-                        <span class="text-sm text-gray-200">Ejemplo: "Dile a character1 que vaya a la sala de reuniones" o "character2, quiero que te sientes a trabajar"</span>
+                        <span class="text-[10px] text-purple-400 font-bold uppercase tracking-wider mb-1" data-i18n="system_guide"></span>
+                        <span class="text-sm text-gray-200" data-i18n="example_prompt"></span>
                     </div>
                 </div>
             </div>
 
-            <!-- Opciones Rápidas / Salas -->
-            <div class="p-3 bg-gray-900 border-t border-gray-700">
-                <div class="flex flex-wrap gap-2 mb-2" id="quickRooms">
-                    <!-- Se llena con las salas del dashboard -->
-                </div>
-                
-                <div class="flex flex-wrap gap-1" id="quickChars">
-                    <!-- Se llenará dinámicamente -->
-                </div>
-            </div>
-
-            <!-- Entrada de comandos -->
-            <div class="p-4 bg-gray-800 border-t border-gray-700 rounded-b-lg">
-                <form id="aiPromptForm" class="flex gap-2">
-                    <input type="text" id="aiPromptInput" placeholder="Escribe tu comando..." class="flex-1 bg-gray-900 text-white placeholder-gray-500 border border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" autocomplete="off">
-                    <button type="button" id="micBtn" class="bg-gray-700 hover:bg-gray-600 text-gray-300 p-2 rounded-lg transition-colors flex items-center justify-center relative group" title="Dictar por voz">
+            <!-- Entrada: 与角色对话（拖放附件） -->
+            <div id="chatDropZone" class="p-3 bg-gray-800 border-t border-gray-700 shrink-0 rounded transition-all duration-150 border-2 border-transparent">
+                <input type="file" id="chatFileInput" class="hidden" multiple accept="*/*">
+                <div id="chatAttachmentChips" class="hidden flex flex-wrap gap-1.5 mb-2 empty:hidden"></div>
+                <form id="aiPromptForm" class="flex gap-2 items-center" novalidate>
+                    <button type="button" id="chatAttachBtn" class="shrink-0 bg-gray-700 hover:bg-gray-600 text-gray-300 p-2 rounded-lg transition-colors border border-gray-600" data-i18n-title="chat_attach_title" title="附件">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                    </button>
+                    <input type="text" id="aiPromptInput" data-i18n="placeholder_command" data-i18n-placeholder="1" placeholder="Type your command..." class="flex-1 bg-gray-900 text-white placeholder-gray-500 border border-gray-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-emerald-500" autocomplete="off">
+                    <button type="button" id="micBtn" class="bg-gray-700 hover:bg-gray-600 text-gray-300 p-2 rounded-lg transition-colors flex items-center justify-center relative group shrink-0" data-i18n-title="title_voice" title="Voice input">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
                     </button>
-                    <button type="submit" class="bg-blue-600 hover:bg-blue-500 text-white p-2 rounded-lg transition-colors flex items-center justify-center">
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 text-white p-2 rounded-lg transition-colors flex items-center justify-center shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
                     </button>
                 </form>
+                <p class="text-[9px] text-gray-500 mt-1.5 hidden sm:block" data-i18n="chat_drop_hint">拖文件到本区域可添加附件（图片 / 文本；体积勿过大）</p>
+            </div>
+            <!-- 全员移动：地点 + 角色（在输入框下方） -->
+            <div class="p-3 bg-gray-900 border-t border-gray-700 rounded-b-lg shrink-0">
+                <div class="rounded-lg border border-gray-700 bg-gray-800/60 p-2.5 space-y-2">
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <div class="text-[10px] uppercase tracking-wide text-gray-400">快速地点</div>
+                            <div class="relative group">
+                                <button
+                                    type="button"
+                                    aria-label="Bulk move hint"
+                                    class="w-5 h-5 rounded-full border border-amber-500/50 bg-amber-900/30 text-amber-200 text-[11px] font-bold leading-none flex items-center justify-center hover:bg-amber-800/50 transition-colors"
+                                >
+                                    ?
+                                </button>
+                                <div class="pointer-events-none absolute right-0 top-full mt-1.5 w-64 rounded-md border border-amber-500/30 bg-gray-900/95 px-2.5 py-2 text-[10px] leading-relaxed text-amber-100 opacity-0 translate-y-1 transition-all duration-150 group-hover:opacity-100 group-hover:translate-y-0 z-20">
+                                    <span data-i18n="hint_bulk_move">提示：点击下方地点或角色名，可一键让全员自动前往该处（控制台设定的房间/工位）。</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5" id="quickRooms"></div>
+                    </div>
+                    <div class="border-t border-gray-700/70 pt-2">
+                        <div class="text-[10px] uppercase tracking-wide text-gray-400 mb-1.5">常去角色</div>
+                        <div class="flex gap-2 items-stretch">
+                            <select
+                                id="quickCharsSelect"
+                                multiple
+                                class="flex-1 min-h-[78px] bg-gray-900 border border-purple-500/40 rounded-md px-2 py-1 text-[10px] text-purple-100 focus:outline-none focus:border-purple-400"
+                            ></select>
+                            <button
+                                type="button"
+                                id="quickCharsGoBtn"
+                                class="shrink-0 px-2 py-1 rounded-md border border-purple-500/50 bg-purple-900/40 hover:bg-purple-700/70 text-[10px] text-purple-100 transition-colors"
+                            >
+                                执行
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Vista del Log -->
         <div id="viewLog" class="hidden" style="flex-direction: column; flex: 1; overflow: hidden;">
             <div style="flex: 1; padding: 16px; overflow-y: auto; background: #111827; max-height: 700px;" id="logContainer">
-                <div style="margin-bottom: 16px; font-size: 12px; color: #6b7280; text-align: center; border-bottom: 1px solid #374151; padding-bottom: 8px;">
-                    Registro de actividades
+                <div style="margin-bottom: 16px; font-size: 12px; color: #6b7280; text-align: center; border-bottom: 1px solid #374151; padding-bottom: 8px;" data-i18n="activity_log">
+                    Activity log
                 </div>
                 <div id="logEntries" style="font-family: monospace; font-size: 12px; display: flex; flex-direction: column; gap: 8px;">
                     <!-- Se llena dinámicamente -->
@@ -136,27 +508,10 @@
             </div>
             <div style="padding: 12px; background: #1f2937; border-top: 1px solid #374151;">
                 <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-                    <button onclick="refreshLog()" style="flex: 1; background: #2563eb; color: white; padding: 8px; border-radius: 4px; font-size: 12px; border: none; cursor: pointer;">🔄 Actualizar</button>
-                    <button onclick="clearLog()" style="flex: 1; background: #dc2626; color: white; padding: 8px; border-radius: 4px; font-size: 12px; border: none; cursor: pointer;">🗑️ Limpiar</button>
+                    <button onclick="refreshLog()" style="flex: 1; background: #2563eb; color: white; padding: 8px; border-radius: 4px; font-size: 12px; border: none; cursor: pointer;"><span data-i18n="refresh">Refresh</span></button>
+                    <button onclick="clearLog()" style="flex: 1; background: #dc2626; color: white; padding: 8px; border-radius: 4px; font-size: 12px; border: none; cursor: pointer;"><span data-i18n="clear">Clear</span></button>
                 </div>
-                <div style="font-size: 10px; color: #6b7280; display: flex; gap: 12px;">
-                    <button onclick="toggleLogFilter(0)" id="filterDustin" style="display: flex; align-items: center; gap: 4px; background: rgba(59, 130, 246, 0.1); border: none; cursor: pointer; padding: 4px 8px; border-radius: 4px; transition: all 0.2s; opacity: 1;">
-                        <span style="display: inline-block; width: 12px; height: 12px; background: #3b82f6; border-radius: 2px;"></span>
-                        <span style="color: #60a5fa;">Dustin</span>
-                    </button>
-                    <button onclick="toggleLogFilter(1)" id="filterMarian" style="display: flex; align-items: center; gap: 4px; background: rgba(249, 115, 22, 0.1); border: none; cursor: pointer; padding: 4px 8px; border-radius: 4px; transition: all 0.2s; opacity: 1;">
-                        <span style="display: inline-block; width: 12px; height: 12px; background: #f97316; border-radius: 2px;"></span>
-                        <span style="color: #fb923c;">Marian</span>
-                    </button>
-                    <button onclick="toggleLogFilter(2)" id="filterPep" style="display: flex; align-items: center; gap: 4px; background: rgba(34, 197, 94, 0.1); border: none; cursor: pointer; padding: 4px 8px; border-radius: 4px; transition: all 0.2s; opacity: 1;">
-                        <span style="display: inline-block; width: 12px; height: 12px; background: #22c55e; border-radius: 2px;"></span>
-                        <span style="color: #4ade80;">Pep</span>
-                    </button>
-                    <button onclick="toggleLogFilter(3)" id="filterDoc" style="display: flex; align-items: center; gap: 4px; background: rgba(129, 140, 248, 0.1); border: none; cursor: pointer; padding: 4px 8px; border-radius: 4px; transition: all 0.2s; opacity: 1;">
-                        <span style="display: inline-block; width: 12px; height: 12px; background: #818cf8; border-radius: 2px;"></span>
-                        <span style="color: #a5b4fc;">Doc</span>
-                    </button>
-                </div>
+                <div style="font-size: 10px; color: #6b7280; display: flex; gap: 8px; flex-wrap: wrap;" id="logFilterButtons"></div>
             </div>
         </div>
     </div>
@@ -165,6 +520,105 @@
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
         ctx.imageSmoothingEnabled = false;
+
+        if (window.pixelI18n) {
+            window.pixelI18n.applyPage();
+            if (typeof updateChatApiUI === 'function') updateChatApiUI();
+            var lang = window.pixelI18n.getLang();
+            document.documentElement.lang = lang === 'zh-CN' ? 'zh-Hans' : 'en';
+            var enBtn = document.getElementById('langEn'); var zhBtn = document.getElementById('langZh');
+            if (enBtn) enBtn.style.background = lang === 'en' ? '#4b5563' : '#374151';
+            if (zhBtn) zhBtn.style.background = lang === 'zh-CN' ? '#4b5563' : '#374151';
+            window.onLangChange = function(newLang) {
+                document.documentElement.lang = newLang === 'zh-CN' ? 'zh-Hans' : 'en';
+                var eb = document.getElementById('langEn'); var zb = document.getElementById('langZh');
+                if (eb) eb.style.background = newLang === 'en' ? '#4b5563' : '#374151';
+                if (zb) zb.style.background = newLang === 'zh-CN' ? '#4b5563' : '#374151';
+                if (typeof renderLogs === 'function') renderLogs();
+                if (typeof renderQuickRooms === 'function') renderQuickRooms();
+                if (typeof updateChatApiUI === 'function') updateChatApiUI();
+            };
+        }
+
+        function updateChatApiUI() {
+            var modelLabel = document.getElementById('chatModelLabel');
+            var getModelLink = document.getElementById('chatGetModelLink');
+            var triggerName = document.getElementById('officeModelTriggerName');
+            var triggerPill = document.getElementById('officeModelTriggerPill');
+            var dropdownList = document.getElementById('officeModelDropdownList');
+            var t = typeof window.t === 'function' ? window.t : function(k) { return k; };
+            if (modelLabel) modelLabel.textContent = t('current_model');
+            var linkText = document.getElementById('chatGetModelLinkText');
+            if (linkText) linkText.textContent = t('chat_no_api_btn');
+            if (!window.PixelModels) return;
+            var list = PixelModels.list;
+            var activated = PixelModels.getActivated();
+            var saved = localStorage.getItem('pixel_gemini_model') || (list[0] && list[0].id) || '';
+            if (!list.some(function(m) { return m.id === saved; })) saved = activated.length ? activated[0] : (list[0] && list[0].id);
+            localStorage.setItem('pixel_gemini_model', saved);
+            var multFmt = PixelModels.formatMultiplier || function(m) { return (m == null ? 1 : m) + 'x'; };
+            if (triggerName && triggerPill) {
+                var cur = list.find(function(m) { return m.id === saved; });
+                if (cur) {
+                    triggerName.textContent = t(cur.nameKey) || cur.id;
+                    triggerPill.textContent = multFmt(cur.multiplier);
+                }
+            }
+            if (dropdownList) {
+                var apiKeyForTest = (localStorage.getItem('pixel_gemini_api_key') || '').trim();
+                dropdownList.innerHTML = list.map(function(m) {
+                    var name = t(m.nameKey) || m.id;
+                    var multStr = m.id === 'chatgpt-test' ? (t('model_chatgpt_test') ? '测试' : 'Test') : multFmt(m.multiplier);
+                    var active = m.id === 'chatgpt-test' ? !!apiKeyForTest : (activated.indexOf(m.id) !== -1);
+                    var sel = m.id === saved;
+                    var rowClass = 'model-option' + (sel ? ' selected' : '') + (!active ? ' inactive' : '');
+                    var check = sel ? '<svg class="w-3.5 h-3.5 text-gray-300 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : '';
+                    return '<div class="' + rowClass + '" data-model="' + m.id + '" data-active="' + active + '">' +
+                        '<span class="truncate">' + name + '</span>' +
+                        '<span class="flex items-center gap-1.5 shrink-0">' + check + '<span class="pill">' + multStr + '</span></span>' +
+                        '</div>';
+                }).join('');
+                dropdownList.querySelectorAll('.model-option').forEach(function(el) {
+                    el.addEventListener('click', function() {
+                        var modelId = el.getAttribute('data-model');
+                        var isActive = el.getAttribute('data-active') === 'true';
+                        localStorage.setItem('pixel_gemini_model', modelId);
+                        closeOfficeModelDropdown();
+                        updateChatApiUI();
+                        if (!isActive) window.location.href = 'purchase.html?model=' + encodeURIComponent(modelId);
+                    });
+                });
+            }
+        }
+        function closeOfficeModelDropdown() {
+            var dd = document.getElementById('officeModelDropdown');
+            if (dd) dd.classList.add('hidden');
+        }
+        function getSelectedOfficeModel() {
+            return localStorage.getItem('pixel_gemini_model') || '';
+        }
+        function isSelectedModelActivated() {
+            var modelId = getSelectedOfficeModel();
+            if (modelId === 'chatgpt-test')
+                return !!(localStorage.getItem('pixel_gemini_api_key') || '').trim();
+            return window.PixelModels && window.PixelModels.isActivated(modelId);
+        }
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'pixel_activated_models' || e.key === 'pixel_gemini_model') updateChatApiUI();
+        });
+        (function() {
+            var trigger = document.getElementById('officeModelTrigger');
+            var wrap = document.getElementById('officeModelWrap');
+            if (trigger && wrap) {
+                trigger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    var dd = document.getElementById('officeModelDropdown');
+                    if (dd) dd.classList.toggle('hidden');
+                });
+                document.addEventListener('click', function() { closeOfficeModelDropdown(); });
+                wrap.addEventListener('click', function(e) { e.stopPropagation(); });
+            }
+        })();
 
         // Configuración
         const TILE_SIZE = 32;
@@ -285,7 +739,7 @@
                 this.sprites = {};
                 
                 let loadCount = 0;
-                const NUM_CHARS = 6;
+                const NUM_CHARS = 6; // 当前 assets/characters 下为 char_0..char_5
                 // Solo background + chars (7 imágenes)
                 const totalImages = 1 + NUM_CHARS;
                 let triedFallbackBackground = false;
@@ -397,8 +851,10 @@
                     ctx.scale(-1, 1);
                 }
 
-                const charId = (characterAttr && characterAttr.id !== undefined) ? characterAttr.id : 0;
-                const charIndex = charId % this.sprites.chars.length;
+                const rawId = (characterAttr && characterAttr.id !== undefined) ? characterAttr.id : 0;
+                const rawAvatar = (characterAttr && characterAttr.avatarId !== undefined && characterAttr.avatarId !== null) ? characterAttr.avatarId : null;
+                const baseIndex = (rawAvatar != null && !isNaN(parseInt(rawAvatar, 10))) ? parseInt(rawAvatar, 10) : rawId;
+                const charIndex = baseIndex % this.sprites.chars.length;
                 const charImg = this.sprites.chars[charIndex];
 
                 // Dibujar el nuevo sprite (centrado en X, hacia arriba en Y)
@@ -730,16 +1186,13 @@
             }
 
             getActionName(action) {
-                const names = {
-                    [ACTIONS.IDLE]: 'Descansando',
-                    [ACTIONS.WALKING]: 'Caminando',
-                    [ACTIONS.WORKING]: 'Trabajando',
-                    [ACTIONS.SITTING]: 'Sentado',
-                    [ACTIONS.DRINKING]: 'Tomando café',
-                    [ACTIONS.READING]: 'Leyendo',
-                    [ACTIONS.PHONE]: 'Al teléfono'
-                };
-                return names[action] || action;
+                const key = 'action_' + (action || '');
+                if (typeof t === 'function') {
+                    const val = t(key);
+                    if (val !== key) return val;
+                }
+                const fallback = { idle: 'Idle', walking: 'Walking', working: 'Working', sitting: 'Sitting', drinking: 'Drinking coffee', reading: 'Reading', phone: 'On the phone', opening_door: 'Opening door' };
+                return fallback[action] || action;
             }
 
             
@@ -866,6 +1319,42 @@
             draw(spriteManager) {
                 spriteManager.drawCharacter(this.x, this.y, this.action, this.frame, this.facing, this);
 
+                // Game-style selection highlight for the currently selected chat agent
+                if (typeof selectedChatAgentId !== 'undefined' && selectedChatAgentId !== null && this.id === selectedChatAgentId) {
+                    const now = Date.now();
+                    const pulse = 0.5 + 0.5 * Math.sin(now / 160);
+                    const glow = 18 + 6 * pulse;
+                    const glowH = 10 + 4 * pulse;
+
+                    ctx.save();
+                    // Outer glow layer
+                    ctx.globalAlpha = 0.75;
+                    ctx.shadowColor = 'rgba(34, 197, 94, 0.85)';
+                    ctx.shadowBlur = 18 + 10 * pulse;
+                    ctx.strokeStyle = 'rgba(34, 197, 94, ' + (0.25 + 0.35 * pulse) + ')';
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y + 2, glow, glowH, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Inner bright layer
+                    ctx.shadowBlur = 0;
+                    ctx.globalAlpha = 0.95;
+                    ctx.strokeStyle = 'rgba(34, 197, 94, ' + (0.55 + 0.35 * pulse) + ')';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y + 2, 14, 7 + 2 * pulse, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Soft fill
+                    ctx.globalAlpha = 0.4 + 0.25 * pulse;
+                    ctx.fillStyle = 'rgba(34, 197, 94, 0.18)';
+                    ctx.beginPath();
+                    ctx.ellipse(this.x, this.y + 2, 14, 7 + 2 * pulse, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
                 // Draw speech bubble if talking
                 if (this.isTalking && this.bubbleText) {
                     ctx.save();
@@ -944,7 +1433,7 @@
         // Inicialización
         const spriteManager = new SpriteManager();
         const office = new Office();
-        
+
         // Crear varios personajes (uno de cada tipo, del 0 al 5)
         
 
@@ -995,33 +1484,24 @@
 
                 const response = await fetch('/api/config');
                 const config = await response.json();
-                
-                for (let i = 0; i < 6; i++) {
-                    let charConfig = config.agents.find(a => a.id === i);
-                    
-                    // Check if char is marked as inactive
-                    if (charConfig && charConfig.active === false) {
-                        continue;
-                    }
-
-                    let char = new Character(0, 0, i);
-                    
-                    if (charConfig) {
-                        char.name = charConfig.name || ("Personaje " + (i + 1));
-                        char.role = charConfig.role || "";
-                        char.defaultRoom = "";
-                        char.personality = "Trabajador";
-                        // Use server position or random
-                        if (charConfig.x !== undefined && charConfig.y !== undefined) {
-                            char.x = charConfig.x;
-                            char.y = charConfig.y;
-                        } else {
-                            let rt = char.getValidRandomTile(true);
-                            char.x = rt.x * GRID_SIZE + GRID_SIZE/2;
-                            char.y = rt.y * GRID_SIZE + GRID_SIZE/2;
-                        }
+                window.agentsConfig = config.agents || [];
+                const activeAgents = (window.agentsConfig || [])
+                    .filter(function(a) { return a && a.active !== false && a.id !== undefined && a.id !== null; })
+                    .slice()
+                    .sort(function(a, b) { return (parseInt(a.id, 10) || 0) - (parseInt(b.id, 10) || 0); });
+                activeAgents.forEach(function(charConfig, idx) {
+                    const cid = parseInt(charConfig.id, 10);
+                    if (isNaN(cid)) return;
+                    let char = new Character(0, 0, cid);
+                    char.name = charConfig.name || ("Personaje " + (idx + 1));
+                    char.role = charConfig.role || "";
+                    char.defaultRoom = (charConfig.room && String(charConfig.room).trim()) ? charConfig.room.trim() : '';
+                    char.avatarId = (charConfig.avatarId !== undefined) ? charConfig.avatarId : null;
+                    char.personality = "Trabajador";
+                    if (charConfig.x !== undefined && charConfig.y !== undefined) {
+                        char.x = charConfig.x;
+                        char.y = charConfig.y;
                     } else {
-                        char.name = "Personaje " + (i + 1);
                         let rt = char.getValidRandomTile(true);
                         char.x = rt.x * GRID_SIZE + GRID_SIZE/2;
                         char.y = rt.y * GRID_SIZE + GRID_SIZE/2;
@@ -1029,10 +1509,11 @@
                     char.targetX = char.x;
                     char.targetY = char.y;
                     window.characters.push(char);
-                }
+                });
                 
                 // Update buttons after loading
                 setTimeout(updateCharacterButtons, 100);
+                setTimeout(renderLogFilterButtons, 150);
                 
             } catch(e) {
                 console.error("Error loading config from server:", e);
@@ -1043,6 +1524,7 @@
         }
 
         function initDefault() {
+            if (!window.agentsConfig) window.agentsConfig = [];
             for (let i = 0; i < 6; i++) {
                 let char = new Character(0, 0, i);
                 let rt = char.getValidRandomTile(true);
@@ -1052,6 +1534,7 @@
                 char.targetY = char.y;
                 window.characters.push(char);
             }
+            setTimeout(renderLogFilterButtons, 150);
         }
 
         canvas.addEventListener('click', (e) => {
@@ -1059,15 +1542,278 @@
             const x = (e.clientX - rect.left);
             const y = (e.clientY - rect.top);
             if (!simulationStarted) return;
-            
-            if (window.characters && window.characters.length > 0) {
-                window.characters[0].moveTo(x, y);
-                const act = document.getElementById('currentAction');
-                if(act) act.textContent = 'Movimiento manual';
+
+            const chars = window.characters || [];
+            if (!chars.length) return;
+
+            // Approximate hit-test box around sprite feet/base
+            const HIT_W = 18; // half-width in canvas px
+            const HIT_TOP = 70; // how far above the feet we still consider "inside"
+            const HIT_BOTTOM = 10;
+
+            let hitChar = null;
+            let bestScore = Infinity;
+            for (const ch of chars) {
+                const dx = x - ch.x;
+                const dy = y - ch.y;
+                if (Math.abs(dx) <= HIT_W && dy >= -HIT_TOP && dy <= HIT_BOTTOM) {
+                    const score = dx * dx + dy * dy;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        hitChar = ch;
+                    }
+                }
             }
+
+            if (hitChar) {
+                // Click on character => select only (no move)
+                if (typeof selectChatAgent === 'function') selectChatAgent(hitChar.id);
+                return;
+            }
+
+            // Click on empty ground => move selected character (if any)
+            let targetId = selectedChatAgentId;
+            if (targetId === null || targetId === undefined) targetId = chars[0].id;
+            const targetChar = chars.find(c => c.id === targetId) || chars[0];
+
+            // Ensure selection/highlight exists even if we move immediately
+            if (selectedChatAgentId === null || selectedChatAgentId === undefined) {
+                if (typeof selectChatAgent === 'function') selectChatAgent(targetChar.id, { switchTab: false });
+            }
+
+            targetChar.moveTo(x, y);
+            const act = document.getElementById('currentAction');
+            if (act) act.textContent = 'Movimiento manual';
         });
 
         loadConfig();
+
+        // === Agent Marketplace (Market room under canvas) ===
+        window.marketplaceData = { modules: [], agents: [] };
+        var marketSelectedModuleId = null;
+        var marketQuery = '';
+
+        function marketT(k) { return (typeof t === 'function' ? t(k) : k); }
+
+        function normalizeSkillList(raw) {
+            return String(raw || '')
+                .split(',')
+                .map(function(s) { return s.trim(); })
+                .filter(Boolean)
+                .slice(0, 12);
+        }
+
+        async function loadMarketplace() {
+            try {
+                const r = await fetch('/api/marketplace');
+                if (!r.ok) throw new Error(r.statusText || 'marketplace');
+                const j = await r.json();
+                window.marketplaceData = j || { modules: [], agents: [] };
+            } catch (e) {
+                window.marketplaceData = { modules: [], agents: [] };
+            }
+            renderMarketplace();
+        }
+
+        function renderMarketplace() {
+            var mods = (window.marketplaceData && window.marketplaceData.modules) ? window.marketplaceData.modules.slice() : [];
+            mods.sort(function(a, b) { return (a.order || 0) - (b.order || 0); });
+            if (!marketSelectedModuleId && mods.length) marketSelectedModuleId = mods[0].id;
+
+            var moduleList = document.getElementById('marketModuleList');
+            var grid = document.getElementById('marketAgentGrid');
+            var hint = document.getElementById('marketHint');
+            if (!moduleList || !grid) return;
+
+            moduleList.innerHTML = mods.map(function(m) {
+                var sel = String(m.id) === String(marketSelectedModuleId);
+                var cls = 'w-full text-left px-2 py-1 rounded border text-[11px] mb-1 transition-colors ';
+                cls += sel ? 'bg-amber-900/40 text-amber-200 border-amber-600/50' : 'bg-gray-700/60 text-gray-200 border-gray-600 hover:bg-gray-600/80';
+                return '<button type="button" class="' + cls + '" data-module-id="' + String(m.id).replace(/\"/g,'') + '">' + (m.name || m.id) + '</button>';
+            }).join('');
+            moduleList.querySelectorAll('[data-module-id]').forEach(function(btn) {
+                btn.onclick = function() {
+                    marketSelectedModuleId = btn.getAttribute('data-module-id');
+                    renderMarketplace();
+                };
+            });
+
+            var agents = (window.marketplaceData && window.marketplaceData.agents) ? window.marketplaceData.agents.slice() : [];
+            agents = agents.filter(function(a) {
+                if (!a) return false;
+                if (marketSelectedModuleId && String(a.moduleId) !== String(marketSelectedModuleId)) return false;
+                if (marketQuery) {
+                    var q = marketQuery.toLowerCase();
+                    var hay = (String(a.name || '') + ' ' + String(a.summary || '') + ' ' + (Array.isArray(a.skills) ? a.skills.join(' ') : '')).toLowerCase();
+                    if (hay.indexOf(q) === -1) return false;
+                }
+                return true;
+            });
+
+            if (!agents.length) {
+                grid.innerHTML = '<div class="text-xs text-gray-500 p-3">' + (marketT('market_empty') || '暂无可用 agent') + '</div>';
+            } else {
+                grid.innerHTML = '<div class="grid grid-cols-2 gap-2">' + agents.map(function(a) {
+                    var avatarId = (a.avatarId != null && !isNaN(parseInt(a.avatarId, 10))) ? parseInt(a.avatarId, 10) : 0;
+                    var sheet = 'assets/characters/char_' + (avatarId % 6) + '.png';
+                    var skills = Array.isArray(a.skills) ? a.skills.slice(0, 4) : [];
+                    var chips = skills.map(function(s) {
+                        return '<span class="px-1.5 py-0.5 rounded bg-gray-700 border border-gray-600 text-[9px] text-gray-300">' + String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;') + '</span>';
+                    }).join('');
+                    var name = String(a.name || '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+                    var summary = String(a.summary || '').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+                    return (
+                        '<div class="rounded border border-gray-600 bg-gray-700/50 p-2 flex gap-2">' +
+                          '<div class="shrink-0 w-[44px] h-[72px] rounded border border-gray-600 bg-gray-900 flex items-end justify-center pt-1 pb-0.5" aria-hidden="true">' +
+                            '<div class="market-avatar pixel-art" style="width:32px;height:64px;background-image:url(\'' + sheet + '\');background-position:0px 0px;background-size:224px 192px;"></div>' +
+                          '</div>' +
+                          '<div class="min-w-0 flex-1">' +
+                            '<div class="flex items-center justify-between gap-2">' +
+                              '<div class="text-[11px] font-bold text-gray-100 truncate">' + name + '</div>' +
+                              '<button type="button" class="text-[10px] px-2 py-0.5 rounded bg-emerald-700 hover:bg-emerald-600 text-white border border-emerald-600 shrink-0" data-hire-id="' + String(a.marketAgentId).replace(/\"/g,'') + '">' + (marketT('market_hire') || '雇佣') + '</button>' +
+                            '</div>' +
+                            '<div class="text-[10px] text-gray-400 leading-snug line-clamp-2 mt-0.5">' + summary + '</div>' +
+                            '<div class="flex flex-wrap gap-1 mt-1">' + chips + '</div>' +
+                          '</div>' +
+                        '</div>'
+                    );
+                }).join('') + '</div>';
+            }
+
+            grid.querySelectorAll('[data-hire-id]').forEach(function(btn) {
+                btn.onclick = function() { hireMarketplaceAgent(btn.getAttribute('data-hire-id')); };
+            });
+
+            if (hint) hint.textContent = marketT('market_hint') || '选择一个模块查看可雇佣的 agent。';
+        }
+
+        async function hireMarketplaceAgent(marketAgentId) {
+            var hint = document.getElementById('marketHint');
+            try {
+                if (hint) hint.textContent = marketT('market_hiring') || '雇佣中...';
+                const r = await fetch('/api/marketplace/hire', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ marketAgentId: marketAgentId })
+                });
+                const j = await r.json();
+                if (!r.ok) throw new Error((j && j.error) ? j.error : (r.statusText || 'hire failed'));
+                await loadConfig();
+                if (j && j.agent && j.agent.id != null) {
+                    var newId = parseInt(j.agent.id, 10);
+                    if (!isNaN(newId) && typeof selectChatAgent === 'function') selectChatAgent(newId);
+                    else selectedChatAgentId = newId;
+                } else if (typeof renderChatModeUI === 'function') {
+                    renderChatModeUI();
+                }
+                if (hint) hint.textContent = (marketT('market_hired') || '已雇佣：') + (j && j.agent && j.agent.name ? j.agent.name : '');
+            } catch (e) {
+                if (hint) hint.textContent = (marketT('market_hire_failed') || '雇佣失败：') + (e && e.message ? e.message : '');
+            }
+        }
+
+        function openMarketPublishModal() {
+            var modal = document.getElementById('marketPublishModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            // 只列出「自己在控制台创建的」agent（雇佣来的不能发布）
+            var publishable = (window.agentsConfig || []).filter(function(a) { return a && a.hiredFromMarket !== true; });
+            var myAgentSel = document.getElementById('marketFieldMyAgent');
+            if (myAgentSel) {
+                myAgentSel.innerHTML = '<option value="">— ' + (marketT('market_publish_select_placeholder') || '请选择') + ' —</option>' +
+                    publishable.map(function(a) { return '<option value="' + a.id + '" data-name="' + (a.name || '').replace(/"/g, '&quot;') + '" data-role="' + (a.role || '').replace(/"/g, '&quot;') + '" data-avatar="' + (a.avatarId != null ? a.avatarId : 0) + '" data-skills="' + (a.openclawSkills || '').replace(/"/g, '&quot;') + '">' + (a.name || 'Agent ' + a.id) + '</option>'; }).join('');
+                myAgentSel.value = '';
+            }
+            var noAgentsTip = document.getElementById('marketPublishNoAgents');
+            var submitBtn = document.querySelector('#marketPublishForm button[type="submit"]');
+            if (noAgentsTip) noAgentsTip.classList.toggle('hidden', publishable.length > 0);
+            if (submitBtn) submitBtn.disabled = publishable.length === 0;
+            // fill modules
+            var sel = document.getElementById('marketFieldModule');
+            var mods = (window.marketplaceData && window.marketplaceData.modules) ? window.marketplaceData.modules.slice() : [];
+            mods.sort(function(a, b) { return (a.order || 0) - (b.order || 0); });
+            if (sel) {
+                sel.innerHTML = mods.map(function(m) { return '<option value="' + String(m.id).replace(/\"/g,'') + '">' + (m.name || m.id) + '</option>'; }).join('');
+                if (marketSelectedModuleId) sel.value = marketSelectedModuleId;
+            }
+        }
+
+        function closeMarketPublishModal() {
+            var modal = document.getElementById('marketPublishModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function submitMarketPublish(e) {
+            e.preventDefault();
+            try {
+                var myAgentSel = document.getElementById('marketFieldMyAgent');
+                var agentId = myAgentSel && myAgentSel.value ? parseInt(myAgentSel.value, 10) : null;
+                if (agentId == null || isNaN(agentId)) {
+                    var hint = document.getElementById('marketHint');
+                    if (hint) hint.textContent = (marketT('market_publish_select_first') || '请先选择要发布的 Agent（仅限控制台创建的角色）');
+                    return;
+                }
+                var moduleId = (document.getElementById('marketFieldModule') || {}).value || 'general';
+                var avatarId = parseInt((document.getElementById('marketFieldAvatar') || {}).value || '0', 10) || 0;
+                var name = (document.getElementById('marketFieldName') || {}).value || '';
+                var summary = (document.getElementById('marketFieldSummary') || {}).value || '';
+                var skills = normalizeSkillList((document.getElementById('marketFieldSkills') || {}).value || '');
+                if (!name.trim()) return;
+                const r = await fetch('/api/marketplace/agents', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ agentId: agentId, moduleId: moduleId, name: name, summary: summary, skills: skills, avatarId: avatarId })
+                });
+                const j = await r.json();
+                if (!r.ok) throw new Error((j && j.error) ? j.error : (r.statusText || 'publish failed'));
+                closeMarketPublishModal();
+                await loadMarketplace();
+                var hint = document.getElementById('marketHint');
+                if (hint) hint.textContent = marketT('market_published') || '已发布';
+            } catch (err) {
+                var hint = document.getElementById('marketHint');
+                if (hint) hint.textContent = (marketT('market_publish_failed') || '发布失败：') + (err && err.message ? err.message : '');
+            }
+        }
+
+        // wire UI
+        (function() {
+            var search = document.getElementById('marketSearch');
+            if (search) {
+                search.addEventListener('input', function() {
+                    marketQuery = String(search.value || '').trim();
+                    renderMarketplace();
+                });
+            }
+            var pubBtn = document.getElementById('marketPublishBtn');
+            if (pubBtn) pubBtn.addEventListener('click', function() { openMarketPublishModal(); });
+            var myAgentSel = document.getElementById('marketFieldMyAgent');
+            if (myAgentSel) myAgentSel.addEventListener('change', function() {
+                var opt = myAgentSel.options[myAgentSel.selectedIndex];
+                if (!opt || !opt.value) return;
+                var nameEl = document.getElementById('marketFieldName');
+                var summaryEl = document.getElementById('marketFieldSummary');
+                var skillsEl = document.getElementById('marketFieldSkills');
+                var avatarEl = document.getElementById('marketFieldAvatar');
+                if (nameEl) nameEl.value = opt.getAttribute('data-name') || '';
+                if (summaryEl) summaryEl.value = (opt.getAttribute('data-role') || '').trim() ? ('角色：' + opt.getAttribute('data-role')) : '';
+                if (skillsEl) skillsEl.value = (opt.getAttribute('data-skills') || '').replace(/\n/g, ', ');
+                if (avatarEl) avatarEl.value = String(opt.getAttribute('data-avatar') || '0');
+            });
+            var closeBtn = document.getElementById('marketPublishClose');
+            if (closeBtn) closeBtn.addEventListener('click', function() { closeMarketPublishModal(); });
+            var cancelBtn = document.getElementById('marketPublishCancel');
+            if (cancelBtn) cancelBtn.addEventListener('click', function() { closeMarketPublishModal(); });
+            var form = document.getElementById('marketPublishForm');
+            if (form) form.addEventListener('submit', submitMarketPublish);
+            var modal = document.getElementById('marketPublishModal');
+            if (modal) modal.addEventListener('click', function(ev) { if (ev.target === modal) closeMarketPublishModal(); });
+        })();
+
+        loadMarketplace();
 
 
 
@@ -1116,7 +1862,8 @@
 
             // Actualizar timer
             const elapsed = Math.floor((Date.now() - startTime) / 1000);
-            document.getElementById('timer').textContent = elapsed;
+            const timerEl = document.getElementById('timer');
+            if (timerEl) timerEl.textContent = elapsed;
 
             
             // Dibujar nombres de los personajes
@@ -1165,21 +1912,72 @@
             ];
         }
 
+        function moveAllCharactersToRoom(room) {
+            if (!room || !room.tiles || !room.tiles.length || typeof characters === 'undefined') return;
+            var possibleTiles = room.tiles.filter(function(t) { return t.x != null && t.y != null; });
+            if (!possibleTiles.length) return;
+            characters.forEach(function(char) {
+                char.isWaiting = true;
+                var rt = possibleTiles[Math.floor(Math.random() * possibleTiles.length)];
+                char.moveTo(rt.x * GRID_SIZE + GRID_SIZE / 2, rt.y * GRID_SIZE + GRID_SIZE / 2);
+            });
+            var tFn = typeof t === 'function' ? t : function(k) { return k; };
+            var label = (typeof pixelI18n !== 'undefined' && pixelI18n.getRoomDisplayName) ? pixelI18n.getRoomDisplayName(room.name) : room.name;
+            addChatMessage('Sistema', (tFn('bulk_move_done') || '') + ' ' + label, 'ai');
+        }
+
+        function moveAllToCharactersDefaultRoom(char) {
+            if (!char || typeof characters === 'undefined') return;
+            var room = null;
+            if (char.defaultRoom && window.roomsInfo) {
+                room = window.roomsInfo.find(function(r) { return r.name === char.defaultRoom; });
+            }
+            if (!room && window.roomsInfo && window.roomsInfo.length) {
+                var tx = Math.floor(char.x / GRID_SIZE), ty = Math.floor(char.y / GRID_SIZE);
+                room = window.roomsInfo.find(function(r) {
+                    return r.tiles && r.tiles.some(function(t) { return t.x === tx && t.y === ty; });
+                });
+            }
+            if (room) moveAllCharactersToRoom(room);
+            else {
+                var tFn = typeof t === 'function' ? t : function(k) { return k; };
+                addChatMessage('Sistema', tFn('bulk_move_no_room') || '未找到该角色对应房间', 'ai');
+            }
+        }
+
         function renderQuickRooms() {
             const quicks = document.getElementById('quickRooms');
             if(!quicks) return;
             quicks.innerHTML = '';
-            
+            const prefix = typeof t === 'function' ? t('go_to_room_btn') : '全员去';
+            const getRoomLabel = (typeof pixelI18n !== 'undefined' && pixelI18n.getRoomDisplayName) ? pixelI18n.getRoomDisplayName : (name) => name;
             window.roomsInfo.forEach(r => {
                 const btn = document.createElement('button');
-                btn.className = "px-2 py-1 bg-gray-700 hover:bg-blue-600 text-[10px] text-white rounded transition-colors border border-gray-600";
-                btn.textContent = "Ir a " + r.name;
-                btn.onclick = () => appendToPrompt(`ve a ${r.name}`);
+                btn.type = 'button';
+                btn.className = "px-2.5 py-1 rounded-md border border-gray-600 bg-gray-700/70 hover:bg-amber-600/80 hover:border-amber-500/70 text-[10px] text-gray-100 transition-colors";
+                btn.textContent = prefix + ' ' + getRoomLabel(r.name);
+                btn.onclick = function() { moveAllCharactersToRoom(r); };
                 quicks.appendChild(btn);
             });
         }
         
         renderQuickRooms();
+
+        function runQuickCharsMove() {
+            const select = document.getElementById('quickCharsSelect');
+            if (!select) return;
+            const selectedIds = Array.from(select.selectedOptions || []).map(function(opt) { return parseInt(opt.value, 10); }).filter(function(v) { return !isNaN(v); });
+            if (!selectedIds.length) return;
+            selectedIds.forEach(function(id) {
+                const ch = (characters || []).find(function(c) { return c && c.id === id; });
+                if (ch) moveAllToCharactersDefaultRoom(ch);
+            });
+        }
+
+        (function bindQuickCharsMove() {
+            const goBtn = document.getElementById('quickCharsGoBtn');
+            if (goBtn) goBtn.addEventListener('click', runQuickCharsMove);
+        })();
 
         function appendToPrompt(text) {
             const input = document.getElementById('aiPromptInput');
@@ -1191,47 +1989,265 @@
             input.focus();
         }
 
-        function addChatMessage(sender, message, type = 'user') {
+        function addChatMessage(sender, message, type = 'user', agentIdForFile = null) {
             const container = document.getElementById('chatMessages');
             const history = document.getElementById('chatHistory');
-            
+            let body = String(message || '');
+            body = body.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+            if (type !== 'user' && agentIdForFile != null && (typeof agentIdForFile === 'number' || !isNaN(parseInt(agentIdForFile, 10)))) {
+                var aid = parseInt(agentIdForFile, 10);
+                body = body.replace(/uploads\/[^\s\]\)\"'<>`]+/g, function(match) {
+                    var path = match.replace(/`/g, '').trim();
+                    var filename = path.replace(/^uploads\//, '');
+                    var safePath = path.replace(/"/g, '');
+                    var url = (window.location.origin || '') + '/api/agent/' + aid + '/file?path=' + encodeURIComponent(path);
+                    return '<a href="#" class="chat-download-link text-emerald-400 hover:underline inline-flex items-center gap-1 mt-1" data-url="' + url.replace(/"/g, '&quot;') + '" data-filename="' + filename.replace(/"/g, '&quot;') + '">📎 ' + filename + '</a>';
+                });
+            }
             const div = document.createElement('div');
-            // Clases base
             div.className = 'flex flex-col p-3 rounded-lg border';
-            
-            // Estilos específicos según tipo
             if (type === 'user') {
                 div.classList.add('bg-blue-900/40', 'border-blue-500/30', 'self-end', 'ml-8', 'w-4/5', 'items-end', 'ml-auto');
             } else {
                 div.classList.add('bg-gray-700/50', 'border-gray-600/50', 'mr-8', 'w-4/5');
             }
-            
-            div.innerHTML = `
-                <span class="text-[10px] uppercase font-bold mb-1 tracking-wider ${type === 'user' ? 'text-blue-300' : 'text-purple-400'}">${sender}</span>
-                <span class="text-xs text-gray-200 leading-snug ${type === 'user' ? 'text-right' : ''}">${message}</span>
-            `;
-            
+            div.innerHTML = '<span class="text-[10px] uppercase font-bold mb-1 tracking-wider ' + (type === 'user' ? 'text-blue-300' : 'text-purple-400') + '">' + (sender || '').replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</span><span class="text-xs text-gray-200 leading-snug ' + (type === 'user' ? 'text-right' : '') + '">' + body + '</span>';
             container.appendChild(div);
-            // Hacer scroll abajo
-            setTimeout(() => {
-                history.scrollTop = history.scrollHeight;
-            }, 10);
+            setTimeout(function() { history.scrollTop = history.scrollHeight; }, 10);
         }
+        document.getElementById('chatMessages') && document.getElementById('chatMessages').addEventListener('click', function(e) {
+            var a = e.target && e.target.closest('a.chat-download-link');
+            if (!a || !a.getAttribute('data-url')) return;
+            e.preventDefault();
+            var url = a.getAttribute('data-url');
+            var filename = a.getAttribute('data-filename') || 'download';
+            fetch(url).then(function(r) {
+                if (!r.ok) {
+                    return r.json().then(function(body) {
+                        var e = new Error(body && body.error ? body.error : r.statusText || 'Download failed');
+                        e.hint = body && body.hint;
+                        throw e;
+                    }).catch(function(e) { if (e && e.hint) throw e; throw new Error(r.statusText || 'Download failed'); });
+                }
+                return r.blob();
+            }).then(function(blob) {
+                var u = URL.createObjectURL(blob);
+                var d = document.createElement('a');
+                d.href = u;
+                d.download = filename;
+                d.style.display = 'none';
+                document.body.appendChild(d);
+                d.click();
+                document.body.removeChild(d);
+                URL.revokeObjectURL(u);
+            }).catch(function(err) {
+                var msg = (typeof t === 'function' ? t('chat_download_failed') : '下载失败') + '：' + (err && err.message);
+                if (err && err.hint) msg += '\n' + err.hint;
+                if (typeof addChatMessage === 'function') addChatMessage('Sistema', msg, 'ai');
+            });
+        });
 
         // Poblar botones de personajes
         function updateCharacterButtons() {
-            const container = document.getElementById('quickChars');
-            if (!container) return;
-            
-            container.innerHTML = '';
+            const select = document.getElementById('quickCharsSelect');
+            if (!select) return;
+            select.innerHTML = '';
+            var tFn = typeof t === 'function' ? t : function(k) { return k; };
             characters.forEach(char => {
-                const btn = document.createElement('button');
-                btn.className = "px-2 py-0.5 bg-purple-900/50 hover:bg-purple-600 text-[10px] text-purple-200 rounded border border-purple-500/30 transition-colors";
-                btn.textContent = char.name;
-                btn.onclick = () => appendToPrompt(char.name + ', ');
-                container.appendChild(btn);
+                const opt = document.createElement('option');
+                opt.value = String(char.id);
+                opt.textContent = char.name;
+                opt.title = tFn('bulk_move_char_title') || '全员去该角色常去房间';
+                select.appendChild(opt);
             });
         }
+        
+        var selectedChatAgentId = null;
+        var agentChatHistory = {};
+
+        let chatMessagesDefaultHTML = null;
+
+        function getAgentNameById(agentId) {
+            const id = parseInt(agentId, 10);
+            if (isNaN(id)) return 'Agent';
+            try {
+                if (window.agentsConfig && Array.isArray(window.agentsConfig)) {
+                    const a = window.agentsConfig.find(x => x && x.id === id);
+                    if (a && a.name) return a.name;
+                }
+            } catch (_) {}
+            return 'Agent ' + id;
+        }
+
+        async function loadAndRenderChatHistory(agentId, options = {}) {
+            const id = parseInt(agentId, 10);
+            if (isNaN(id)) return;
+            const chatMessages = document.getElementById('chatMessages');
+            if (!chatMessages) return;
+
+            if (chatMessagesDefaultHTML === null) chatMessagesDefaultHTML = chatMessages.innerHTML;
+
+            // Reset UI and cache
+            chatMessages.innerHTML = chatMessagesDefaultHTML;
+            if (!agentChatHistory[id]) agentChatHistory[id] = [];
+            agentChatHistory[id] = [];
+
+            try {
+                const limit = parseInt(options.limit || 50, 10);
+                const r = await fetch('/api/agent/' + id + '/history?limit=' + limit);
+                const j = await r.json();
+                const msgs = (j && Array.isArray(j.messages)) ? j.messages : [];
+
+                agentChatHistory[id] = msgs.map(m => ({
+                    role: m && m.role ? m.role : 'user',
+                    content: m && typeof m.content === 'string' ? m.content : ''
+                }));
+
+                const agentName = getAgentNameById(id);
+                msgs.forEach(function(m) {
+                    if (!m || typeof m.content !== 'string') return;
+                    if (m.role === 'user') addChatMessage('Tú', m.content, 'user');
+                    else addChatMessage(agentName, m.content, 'ai', id);
+                });
+            } catch (e) {
+                addChatMessage('Sistema', '加载聊天历史失败：' + (e && e.message ? e.message : 'unknown'), 'ai');
+            }
+        }
+
+        async function selectChatAgent(agentId, options = {}) {
+            const id = parseInt(agentId, 10);
+            if (isNaN(id)) return;
+            selectedChatAgentId = id;
+
+            const switchTab = options.switchTab !== false;
+            const loadHistory = options.loadHistory !== false;
+
+            if (switchTab) {
+                const tabChat = document.getElementById('tabChat');
+                const tabLog = document.getElementById('tabLog');
+                const viewChat = document.getElementById('viewChat');
+                const viewLog = document.getElementById('viewLog');
+                if (tabChat && tabLog && viewChat && viewLog) {
+                    tabChat.classList.add('text-blue-400', 'border-b-2', 'border-blue-400');
+                    tabChat.classList.remove('text-gray-400');
+                    tabLog.classList.remove('text-blue-400', 'border-b-2', 'border-blue-400');
+                    tabLog.classList.add('text-gray-400');
+                    viewChat.classList.remove('hidden');
+                    viewLog.classList.add('hidden');
+                }
+            }
+
+            // Refresh pick buttons highlight
+            if (typeof renderChatModeUI === 'function') renderChatModeUI();
+
+            if (loadHistory) await loadAndRenderChatHistory(id);
+        }
+        
+        function getAgentsForRoleChatPick() {
+            var list = [];
+            var cfg = window.agentsConfig;
+            if (cfg && cfg.length) {
+                cfg.forEach(function(a) {
+                    if (a.active === false) return;
+                    list.push({ id: a.id, name: a.name || ('角色 ' + a.id), openclaw: !!a.openclawEnabled });
+                });
+            }
+            if (!list.length && typeof characters !== 'undefined' && characters.length) {
+                characters.forEach(function(c) {
+                    list.push({ id: c.id, name: c.name || ('角色 ' + c.id), openclaw: false });
+                });
+            }
+            return list;
+        }
+        
+        async function renderChatModeUI() {
+            var pickList = document.getElementById('chatAgentPickList');
+            var pickHint = document.getElementById('chatAgentPickHint');
+            try {
+                var r = await fetch('/api/config');
+                if (r.ok) {
+                    var j = await r.json();
+                    window.agentsConfig = j.agents || [];
+                }
+            } catch (_) {}
+            if (!pickList) return;
+            var agents = getAgentsForRoleChatPick();
+            if (pickHint) pickHint.classList.toggle('hidden', agents.length > 0);
+            if (agents.length && (selectedChatAgentId === null || !agents.some(function(x) { return x.id === selectedChatAgentId; }))) {
+                selectedChatAgentId = agents[0].id;
+            }
+            const selectedAgent = agents.find(function(a) { return a.id === selectedChatAgentId; }) || agents[0];
+            const selectedName = selectedAgent && selectedAgent.name ? selectedAgent.name : ('Agent ' + selectedChatAgentId);
+
+            // One-time outside click to close dropdown
+            if (!window.__roleDropdownOutsideListenerAdded) {
+                window.__roleDropdownOutsideListenerAdded = true;
+                document.addEventListener('click', function(e) {
+                    try {
+                        const wrap = document.getElementById('chatAgentPickList');
+                        if (!wrap) return;
+                        if (wrap.contains(e.target)) return;
+                        const menu = document.getElementById('chatAgentDropdownMenu');
+                        if (menu) menu.classList.add('hidden');
+                    } catch (_) {}
+                });
+            }
+
+            pickList.innerHTML = '' +
+                '<div class="w-full flex items-center gap-2">' +
+                    '<button id="chatAgentDropdownBtn" type="button" class="w-full inline-flex items-center justify-between gap-2 px-3 py-2 rounded border transition-colors ' +
+                        'bg-emerald-600/90 border-emerald-500/60 text-white hover:bg-emerald-600">' +
+                        '<span class="truncate text-sm font-semibold" id="chatAgentDropdownBtnLabel">' + (selectedName || '') + '</span>' +
+                        '<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0 opacity-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>' +
+                    '</button>' +
+                '</div>' +
+                '<div id="chatAgentDropdownMenu" class="hidden mt-2 w-full rounded-lg border border-gray-600 bg-gray-900/90 shadow-xl overflow-hidden">' +
+                    agents.map(function(a) {
+                        const sel = selectedChatAgentId === a.id;
+                        const oc = a.openclaw ? '' : '<span class="text-[9px] text-amber-300/90 ml-1" title="未分配">·</span>';
+                        const rowCls = sel
+                            ? 'bg-emerald-600/95 border-emerald-500/70 text-white'
+                            : 'bg-gray-800/70 hover:bg-gray-700 text-gray-100';
+                        const rowBd = sel ? 'border-emerald-500/90' : 'border-gray-700/60';
+                        return '' +
+                            '<button type="button" class="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-sm border-b last:border-b-0 ' + rowCls + ' ' + rowBd + '" ' +
+                                'data-agent-id="' + a.id + '" title="' + (a.openclaw ? 'OpenClaw' : '') + '">' +
+                                '<span class="truncate font-medium">' + (a.name || ('Agent ' + a.id)) + oc + '</span>' +
+                                (sel ? '<span class="text-[11px]">已选</span>' : '<span class="text-[11px] opacity-70">选择</span>') +
+                            '</button>';
+                    }).join('') +
+                '</div>';
+
+            const btn = document.getElementById('chatAgentDropdownBtn');
+            const menu = document.getElementById('chatAgentDropdownMenu');
+            if (btn && menu) {
+                btn.addEventListener('click', function(ev) {
+                    ev.stopPropagation();
+                    menu.classList.toggle('hidden');
+                });
+                menu.querySelectorAll('[data-agent-id]').forEach(function(item) {
+                    item.addEventListener('click', function(ev) {
+                        ev.stopPropagation();
+                        const id = parseInt(item.getAttribute('data-agent-id'), 10);
+                        if (!isNaN(id) && typeof selectChatAgent === 'function') {
+                            selectChatAgent(id);
+                        }
+                        menu.classList.add('hidden');
+                    });
+                });
+            }
+        }
+        setTimeout(function() { renderChatModeUI(); }, 800);
+        setTimeout(function() { renderChatModeUI(); }, 2500);
+
+        // Initial load: render selected agent's persistent history once
+        let didInitChatHistory = false;
+        setTimeout(function() {
+            if (didInitChatHistory) return;
+            if (selectedChatAgentId === null || selectedChatAgentId === undefined) return;
+            didInitChatHistory = true;
+            if (typeof loadAndRenderChatHistory === 'function') loadAndRenderChatHistory(selectedChatAgentId);
+        }, 3200);
         
         // Llamar inicial tras cargar personajes, y luego reintentar si no existían aún
         setTimeout(updateCharacterButtons, 1000);
@@ -1241,7 +2257,7 @@
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRecognition && micBtn) {
             const recognition = new SpeechRecognition();
-            recognition.lang = 'es-ES';
+            recognition.lang = (window.pixelI18n && window.pixelI18n.getLang() === 'zh-CN') ? 'zh-CN' : 'en-US';
             recognition.interimResults = false;
             let isRecording = false;
 
@@ -1283,204 +2299,150 @@
             micBtn.style.display = 'none';
         }
 
+        var chatPendingFiles = [];
+        var CHAT_FILE_MAX = 4 * 1024 * 1024;
+        var CHAT_FILE_MAX_COUNT = 8;
+
+        function chatFileId() { return 'f' + Date.now() + '_' + Math.random().toString(36).slice(2, 8); }
+
+        function renderChatAttachmentChips() {
+            var box = document.getElementById('chatAttachmentChips');
+            if (!box) return;
+            if (!chatPendingFiles.length) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = chatPendingFiles.map(function(item) {
+                var isImg = item.file.type.indexOf('image/') === 0;
+                var prev = isImg ? '<img src="" alt="" class="w-8 h-8 object-cover rounded shrink-0 chat-att-thumb" data-id="' + item.id + '"/>' : '<span class="text-lg leading-none">📎</span>';
+                return '<div class="flex items-center gap-1 pl-1 pr-1 py-0.5 rounded-md bg-gray-700 border border-gray-600 text-[10px] text-gray-200 max-w-[140px]" data-cid="' + item.id + '">' + prev + '<span class="truncate flex-1" title="' + item.file.name.replace(/"/g, '') + '">' + item.file.name + '</span><button type="button" class="chat-att-remove shrink-0 text-gray-400 hover:text-red-400 px-0.5" data-rid="' + item.id + '">×</button></div>';
+            }).join('');
+            chatPendingFiles.forEach(function(item) {
+                if (item.file.type.indexOf('image/') !== 0) return;
+                var url = URL.createObjectURL(item.file);
+                var img = box.querySelector('img[data-id="' + item.id + '"]');
+                if (img) img.src = url;
+            });
+            box.querySelectorAll('.chat-att-remove').forEach(function(b) {
+                b.onclick = function() {
+                    var rid = b.getAttribute('data-rid');
+                    chatPendingFiles = chatPendingFiles.filter(function(x) { return x.id !== rid; });
+                    box.querySelectorAll('img.chat-att-thumb').forEach(function(im) { try { URL.revokeObjectURL(im.src); } catch (_) {} });
+                    renderChatAttachmentChips();
+                };
+            });
+        }
+
+        function addChatFiles(fileList) {
+            if (!fileList || !fileList.length) return;
+            var tFn = typeof t === 'function' ? t : function(k) { return k; };
+            for (var i = 0; i < fileList.length && chatPendingFiles.length < CHAT_FILE_MAX_COUNT; i++) {
+                var file = fileList[i];
+                if (file.size > CHAT_FILE_MAX) {
+                    if (typeof addChatMessage === 'function') addChatMessage('Sistema', (tFn('chat_file_too_big') || '文件过大') + ': ' + file.name, 'ai');
+                    continue;
+                }
+                chatPendingFiles.push({ id: chatFileId(), file: file });
+            }
+            renderChatAttachmentChips();
+        }
+
+        function fileToAttachmentPayload(file) {
+            return new Promise(function(resolve, reject) {
+                var reader = new FileReader();
+                reader.onload = function() {
+                    var dataUrl = reader.result;
+                    var m = String(dataUrl).match(/^data:([^;]+);base64,(.+)$/);
+                    if (!m) return reject(new Error('read'));
+                    resolve({ name: file.name, mime: m[1], data: m[2] });
+                };
+                reader.onerror = function() { reject(reader.error); };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        (function chatDropZoneInit() {
+            var zone = document.getElementById('chatDropZone');
+            var input = document.getElementById('chatFileInput');
+            var btn = document.getElementById('chatAttachBtn');
+            if (!zone || !input || !btn) return;
+            btn.addEventListener('click', function() { input.click(); });
+            input.addEventListener('change', function() {
+                addChatFiles(input.files);
+                input.value = '';
+            });
+            ['dragenter', 'dragover'].forEach(function(ev) {
+                zone.addEventListener(ev, function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.add('border-emerald-500', 'bg-gray-800/95', 'ring-1', 'ring-emerald-500/50');
+                });
+            });
+            zone.addEventListener('dragleave', function(e) {
+                if (!zone.contains(e.relatedTarget)) zone.classList.remove('border-emerald-500', 'bg-gray-800/95', 'ring-1', 'ring-emerald-500/50');
+            });
+            zone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                zone.classList.remove('border-emerald-500', 'bg-gray-800/95', 'ring-1', 'ring-emerald-500/50');
+                if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) addChatFiles(e.dataTransfer.files);
+            });
+        })();
+
         document.getElementById('aiPromptForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const input = document.getElementById('aiPromptInput');
             const command = input.value.trim();
-            
-            if (!command) return;
-            
-            addChatMessage('Tú', command, 'user');
-            input.value = '';
-            
-            // Integación Real Gemini API
-            const apiKey = localStorage.getItem('pixel_gemini_api_key');
-            
-            if (!apiKey) {
-                // Fallback Simulado Original
-                addChatMessage('Sistema', 'API Key de Gemini no configurada. Usando el modo básico...', 'ai');
-                setTimeout(() => {
-                    if (characters.length > 0) {
-                        // Buscar si se mencionó a todos
-                        const isAll = command.toLowerCase().includes('todos');
-                        
-                        // Buscar la sala
-                        let roomDest = null;
-                        for (let r of window.roomsInfo) {
-                            if (command.toLowerCase().includes(r.name.toLowerCase())) {
-                                roomDest = r;
-                                break;
-                            }
-                        }
+            if (!command && !chatPendingFiles.length) return;
 
-                        if (roomDest) {
-                            const charsToMove = isAll ? characters : [characters.find(c => command.toLowerCase().includes(c.name.toLowerCase())) || characters[Math.floor(Math.random() * characters.length)]];
-                            
-                            charsToMove.forEach(c => {
-                                if (roomDest.tiles && roomDest.tiles.length > 0) {
-                                    const rt = roomDest.tiles[Math.floor(Math.random() * roomDest.tiles.length)];
-                                    c.moveTo(rt.x * GRID_SIZE + GRID_SIZE / 2, rt.y * GRID_SIZE + GRID_SIZE / 2);
-                                } else {
-                                    c.moveTo(roomDest.x * GRID_SIZE + GRID_SIZE / 2, roomDest.y * GRID_SIZE + GRID_SIZE / 2);
-                                }
-                            });
-                            addChatMessage('AI Director', 'Ok', 'ai');
-                        } else {
-                            addChatMessage('AI Director', 'No te he entendido bien... (Falta sala)', 'ai');
-                        }
-                    }
-                }, 1000);
+            if (selectedChatAgentId === null) {
+                addChatMessage('Sistema', (typeof t === 'function' && t('chat_select_agent')) ? t('chat_select_agent') : '请先在上面的角色卡片里选择一个角色。', 'ai');
                 return;
             }
 
-            // Llamada a Gemini 2.5 Flash
-            addChatMessage('AI Director', 'Pensando...', 'ai');
-            
-            const charsContext = characters.map(c => c.name).join(', ');
-            const roomsContext = window.roomsInfo.map(r => r.name).join(', ');
-            
-            const systemPrompt = `Eres un sistema de navegación para una oficina virtual.
-Recibirás una instrucción de un usuario y debes extraer qué personajes van a qué salas.
-Personajes disponibles: [${charsContext}].
-Salas disponibles: [${roomsContext}]. 
-Devuelve ÚNICAMENTE un array en JSON válido con las acciones.
-Si dice "todos" o similar, incluye un elemento de acción individual para cada uno de los personajes disponibles.
-Si el usuario indica que "esperen", "se queden" o "no salgan", añade la propiedad "esperar": true.
-Si el usuario especifica explícitamente "sentarse" o "en una silla", añade la propiedad "sentarse": true.
-Formato de ejemplo:
-[{"personaje": "Rachel", "sala": "Sala de reuniones", "esperar": true, "sentarse": true}, {"personaje": "Juan", "sala": "Cafetería"}]
-No escribas NADA MÁS que el JSON crudo, sin markdown de bloques de código.`;
+            var userDisplay = command || (typeof t === 'function' ? t('chat_attach_only') : '📎 附件');
+            if (chatPendingFiles.length) userDisplay += '\n📎 ' + chatPendingFiles.map(function(x) { return x.file.name; }).join(', ');
+            addChatMessage('Tú', userDisplay, 'user');
+            input.value = '';
 
-            const requestBody = {
-                contents: [{ role: "user", parts: [{ text: command }] }],
-                systemInstruction: { parts: [{ text: systemPrompt }] },
-                generationConfig: { 
-                    responseMimeType: "application/json",
-                    temperature: 0.1
-                }
-            };
+            var agentName = (window.agentsConfig && window.agentsConfig.find(function(a) { return a.id === selectedChatAgentId; })) ? window.agentsConfig.find(function(a) { return a.id === selectedChatAgentId; }).name : ('Agent ' + selectedChatAgentId);
+            var roleModel = typeof getSelectedOfficeModel === 'function' ? getSelectedOfficeModel() : (localStorage.getItem('pixel_gemini_model') || '');
+            addChatMessage(agentName, 'Pensando...', 'ai');
 
-            fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(requestBody)
-            })
-            .then(res => {
-                if(!res.ok) throw new Error('API Error');
-                return res.json();
-            })
-            .then(data => {
-                const responseText = data.candidates[0].content.parts[0].text;
-                let actions = [];
-                try {
-                    actions = JSON.parse(responseText.trim());
-                } catch(e) {
-                    throw new Error("No se pudo parsear JSON");
-                }
+            var history = (agentChatHistory[selectedChatAgentId] || []).slice(-10);
+            var effectiveMessage = command || (typeof t === 'function' ? t('chat_attach_only') : '请根据附件回复。');
+            var historyUserText = effectiveMessage + (chatPendingFiles.length ? ' [附件:' + chatPendingFiles.map(function(x) { return x.file.name; }).join(',') + ']' : '');
+            history.push({ role: 'user', content: historyUserText });
 
-                if(!Array.isArray(actions) || actions.length === 0) {
-                     addChatMessage('AI Director', 'No entendí a dónde mandarlos.', 'ai');
-                     return;
-                }
+            var filesCopy = chatPendingFiles.slice();
+            chatPendingFiles = [];
+            renderChatAttachmentChips();
 
-                const isChairFree = (x, y) => {
-                    return !characters.some(c => 
-                        (c.targetTileX === x && c.targetTileY === y) || 
-                        (c.action === ACTIONS.SITTING && Math.floor(c.x / GRID_SIZE) === x && Math.floor(c.y / GRID_SIZE) === y)
-                    );
-                };
-
-                actions.forEach(action => {
-                    const charObj = characters.find(c => c.name.toLowerCase() === action.personaje.toLowerCase());
-                    let roomObj = null;
-                    if(action.sala) {
-                        roomObj = window.roomsInfo.find(r => r.name.toLowerCase() === action.sala.toLowerCase());
-                    }
-                    
-                    if(charObj) {
-                        charObj.isWaiting = true; // Si recibe orden de Gemini, la cumple y se queda esperando (no vuelve al Idle random)
-
-                        if (roomObj && roomObj.tiles && roomObj.tiles.length > 0) {
-                            let possibleTiles = roomObj.tiles;
-                            let userRequestedToSit = (action.sentarse || action.sentarse === "true");
-                            
-                            // Si pide sentarse, priorizamos las sillas (valor 3 en COLLISION_MAP)
-                            if (userRequestedToSit) {
-                                const chairTiles = roomObj.tiles.filter(t => COLLISION_MAP[t.y] && COLLISION_MAP[t.y][t.x] === 3 && isChairFree(t.x, t.y));
-                                if (chairTiles.length > 0) {
-                                    possibleTiles = chairTiles;
-                                } else {
-                                    // Buscar silla libre más cercana al centro de la sala por si la pintaron fuera de los tiles
-                                    let closestChair = null;
-                                    let minDistance = Infinity;
-                                    let rx = roomObj.x;
-                                    let ry = roomObj.y;
-                                    for (let y = 0; y < ROWS; y++) {
-                                        for (let x = 0; x < COLS; x++) {
-                                            if (COLLISION_MAP[y] && COLLISION_MAP[y][x] === 3 && isChairFree(x, y)) {
-                                                let dist = Math.abs(rx - x) + Math.abs(ry - y);
-                                                if (dist < minDistance) {
-                                                    minDistance = dist;
-                                                    closestChair = {x, y};
-                                                }
-                                            }
-                                        }
-                                    }
-                                    if (closestChair) {
-                                        possibleTiles = [closestChair];
-                                    } else {
-                                        // Si no hay sillas libres, no se sienta. Buscamos de pie sacando las sillas.
-                                        const floorTiles = roomObj.tiles.filter(t => !COLLISION_MAP[t.y] || COLLISION_MAP[t.y][t.x] !== 3);
-                                        if (floorTiles.length > 0) possibleTiles = floorTiles;
-                                    }
-                                }
-                            }
-
-                            const rt = possibleTiles[Math.floor(Math.random() * possibleTiles.length)];
-                            if (userRequestedToSit && possibleTiles.length === 1 && possibleTiles[0].x !== undefined && COLLISION_MAP[possibleTiles[0].y] && COLLISION_MAP[possibleTiles[0].y][possibleTiles[0].x] === 3) {
-                                charObj.moveTo(rt.x * GRID_SIZE + GRID_SIZE / 2, rt.y * GRID_SIZE + GRID_SIZE / 2);
-                            } else {
-                                charObj.moveTo(rt.x * GRID_SIZE + GRID_SIZE / 2, rt.y * GRID_SIZE + GRID_SIZE / 2);
-                            }
-                        } else if (action.sentarse || action.sentarse === "true") {
-                            // Buscar silla más cercana a la posición actual del personaje
-                            let closestChair = null;
-                            let minDistance = Infinity;
-                            let cx = Math.floor(charObj.x / GRID_SIZE);
-                            let cy = Math.floor(charObj.y / GRID_SIZE);
-                            for (let y = 0; y < ROWS; y++) {
-                                for (let x = 0; x < COLS; x++) {
-                                    if (COLLISION_MAP[y] && COLLISION_MAP[y][x] === 3 && isChairFree(x, y)) {
-                                        let dist = Math.abs(cx - x) + Math.abs(cy - y);
-                                        if (dist < minDistance) {
-                                            minDistance = dist;
-                                            closestChair = {x, y};
-                                        }
-                                    }
-                                }
-                            }
-                            if (closestChair) {
-                                charObj.moveTo(closestChair.x * GRID_SIZE + GRID_SIZE / 2, closestChair.y * GRID_SIZE + GRID_SIZE / 2);
-                            } else {
-                                // No hay silla y tampoco dio sala. Si ya está, se queje o ignore.
-                            }
-                        }
-                    }
+            Promise.all(filesCopy.map(function(x) { return fileToAttachmentPayload(x.file); })).then(function(attachments) {
+                return fetch('/api/agent/' + selectedChatAgentId + '/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: command || (typeof t === 'function' ? t('chat_attach_only') : '请根据附件回复。'),
+                        history: history,
+                        model: roleModel,
+                        attachments: attachments
+                    })
                 });
-
-                // Eliminar mensaje de "Pensando..." y poner el Ok
-                const msgs = document.getElementById('chatMessages');
-                if(msgs.lastChild && msgs.lastChild.textContent.includes('Pensando...')) {
-                    msgs.lastChild.remove();
-                }
-                
-                addChatMessage('AI Director', `Ok. Procesado por Gemini 2.0 Flash para ${actions.length} acciones.`, 'ai');
-            })
-            .catch(err => {
-                console.error(err);
-                const msgs = document.getElementById('chatMessages');
-                if(msgs.lastChild && msgs.lastChild.textContent.includes('Pensando...')) msgs.lastChild.remove();
-                addChatMessage('Sistema', 'Error de conexión con Gemini. Revisa tu API Key.', 'ai');
+            }).then(function(r) { return r.json(); }).then(function(data) {
+                var msgs = document.getElementById('chatMessages');
+                if (msgs && msgs.lastChild && msgs.lastChild.textContent.indexOf('Pensando') !== -1) msgs.lastChild.remove();
+                var text = (data && data.text) ? data.text : (data && data.error ? data.error : '');
+                addChatMessage(agentName, data && data.error ? ('⚠ ' + text) : (text || '(sin respuesta)'), 'ai', selectedChatAgentId);
+                if (!agentChatHistory[selectedChatAgentId]) agentChatHistory[selectedChatAgentId] = [];
+                agentChatHistory[selectedChatAgentId].push({ role: 'user', content: historyUserText });
+                if (!data || !data.error) agentChatHistory[selectedChatAgentId].push({ role: 'assistant', content: text });
+            }).catch(function(err) {
+                var msgs = document.getElementById('chatMessages');
+                if (msgs && msgs.lastChild && msgs.lastChild.textContent.indexOf('Pensando') !== -1) msgs.lastChild.remove();
+                addChatMessage('Sistema', (err && err.message) ? err.message : (typeof t === 'function' ? t('chat_empty_response') : 'Error'), 'ai');
             });
         });
 
@@ -1629,23 +2591,55 @@ No escribas NADA MÁS que el JSON crudo, sin markdown de bloques de código.`;
         const viewLog = document.getElementById('viewLog');
         const logEntries = document.getElementById('logEntries');
 
-        // Filtros de log
-        let logFilters = { 0: true, 1: true, 2: true, 3: true }; // Dustin, Marian y Pep visibles por defecto
+        // Filtros de log（动态）
+        let logFilters = {}; // agentId -> boolean
         let allLogs = []; // Cache de todos los logs
+        const filterButtons = {};
+        const filterStyles = {};
 
-        const filterButtons = {
-            0: document.getElementById('filterDustin'),
-            1: document.getElementById('filterMarian'),
-            2: document.getElementById('filterPep')
-        };
+        function ensureLogFiltersInitialized() {
+            const agents = (window.agentsConfig || []).filter(function(a) { return a && a.active !== false; });
+            if (!agents.length) return;
+            agents.forEach(function(a) {
+                const id = parseInt(a.id, 10);
+                if (isNaN(id)) return;
+                if (logFilters[id] === undefined) logFilters[id] = true;
+                if (!filterStyles[id]) {
+                    const palette = ['rgba(59, 130, 246, 0.12)', 'rgba(249, 115, 22, 0.14)', 'rgba(34, 197, 94, 0.12)', 'rgba(129, 140, 248, 0.12)', 'rgba(236, 72, 153, 0.12)', 'rgba(14, 165, 233, 0.12)'];
+                    filterStyles[id] = { active: palette[id % palette.length] };
+                }
+            });
+        }
 
-        const filterStyles = {
-            0: { active: 'rgba(59, 130, 246, 0.1)' },
-            1: { active: 'rgba(249, 115, 22, 0.15)' },
-            2: { active: 'rgba(34, 197, 94, 0.1)' }
-        };
+        function renderLogFilterButtons() {
+            const wrap = document.getElementById('logFilterButtons');
+            if (!wrap) return;
+            ensureLogFiltersInitialized();
+            wrap.innerHTML = '';
+            const agents = (window.agentsConfig || [])
+                .filter(function(a) { return a && a.active !== false; })
+                .slice()
+                .sort(function(a, b) { return (parseInt(a.id, 10) || 0) - (parseInt(b.id, 10) || 0); });
+            agents.forEach(function(a) {
+                const id = parseInt(a.id, 10);
+                if (isNaN(id)) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'log-filter-btn';
+                btn.style.cssText = 'display:flex;align-items:center;gap:4px;background:transparent;border:none;cursor:pointer;padding:4px 8px;border-radius:4px;transition:all 0.2s;opacity:1;';
+                btn.onclick = function() { toggleLogFilter(id); };
+                btn.innerHTML = '<span style="display:inline-block;width:12px;height:12px;background:#6b7280;border-radius:2px;"></span><span style="color:#9ca3af;" class="log-filter-name"></span>';
+                const nameEl = btn.querySelector('.log-filter-name');
+                const agentName = (window.agentsConfig && window.agentsConfig.find(function(x){return parseInt(x.id,10)===id;})) ? (window.agentsConfig.find(function(x){return parseInt(x.id,10)===id;}).name || ('Agent ' + id)) : ('Agent ' + id);
+                if (nameEl) nameEl.textContent = agentName;
+                wrap.appendChild(btn);
+                filterButtons[id] = btn;
+            });
+            updateFilterButtons();
+        }
 
         function toggleLogFilter(agentId) {
+            if (logFilters[agentId] === undefined) logFilters[agentId] = true;
             logFilters[agentId] = !logFilters[agentId];
             updateFilterButtons();
             // Re-renderizar logs con filtros aplicados
@@ -1664,14 +2658,15 @@ No escribas NADA MÁS que el JSON crudo, sin markdown de bloques de código.`;
 
         function renderLogs() {
             logEntries.innerHTML = '';
+            ensureLogFiltersInitialized();
             
             const filteredLogs = allLogs.filter(log => logFilters[log.agent] ?? false);
             
             if (filteredLogs.length === 0) {
                 const activeFilters = Object.values(logFilters).some(Boolean);
                 const noLogsMsg = (!activeFilters) 
-                    ? 'Selecciona al menos un filtro' 
-                    : 'No hay entradas para este filtro';
+                    ? (typeof t === 'function' ? t('select_one_filter') : 'Select at least one filter') 
+                    : (typeof t === 'function' ? t('no_entries_filter') : 'No entries for this filter');
                 logEntries.innerHTML = `<div style="color: #6b7280; text-align: center; padding: 20px;">${noLogsMsg}</div>`;
                 return;
             }
@@ -1682,16 +2677,15 @@ No escribas NADA MÁS que el JSON crudo, sin markdown de bloques de código.`;
                 const entry = document.createElement('div');
                 entry.style.cssText = 'display: flex; align-items: flex-start; gap: 8px; padding: 8px; margin-bottom: 8px; background: rgba(31, 41, 55, 0.5); border-left: 2px solid; border-radius: 4px;';
                 
-                const agentMeta = {
-                    0: { name: 'Dustin', color: '#3b82f6', text: '#60a5fa' },
-                    1: { name: 'Marian', color: '#f97316', text: '#fdba74' },
-                    2: { name: 'Pep', color: '#22c55e', text: '#4ade80' },
-                    3: { name: 'Doc', color: '#818cf8', text: '#a5b4fc' }
-                }[log.agent] || { name: `Agente ${log.agent}`, color: '#6b7280', text: '#9ca3af' };
+                const a = (window.agentsConfig || []).find(function(x) { return parseInt(x.id, 10) === log.agent; });
+                const agentMeta = a
+                    ? { name: a.name || ('Agent ' + log.agent), color: '#6b7280', text: '#d1d5db' }
+                    : { name: (typeof t === 'function' ? t('agent_n') : 'Agent') + ' ' + log.agent, color: '#6b7280', text: '#9ca3af' };
                 
                 entry.style.borderLeftColor = agentMeta.color;
                 
-                const msg = log.msg || log.action || 'Sin mensaje';
+                const noMsg = typeof t === 'function' ? t('no_message') : 'No message';
+                const msg = log.msg || log.action || noMsg;
                 
                 entry.innerHTML = `
                     <span style="color: #6b7280; font-size: 10px; white-space: nowrap;">${log.time}</span>
@@ -1736,8 +2730,9 @@ No escribas NADA MÁS que el JSON crudo, sin markdown de bloques de código.`;
                 // Guardar en cache
                 allLogs = logs;
                 
+                ensureLogFiltersInitialized();
                 if (!Object.values(logFilters).some(Boolean)) {
-                    logFilters = { 0: true, 1: true, 2: true };
+                    Object.keys(logFilters).forEach(function(k) { logFilters[k] = true; });
                     updateFilterButtons();
                 }
                 
@@ -1745,9 +2740,10 @@ No escribas NADA MÁS que el JSON crudo, sin markdown de bloques de código.`;
                 renderLogs();
                 
             } catch (e) {
-                console.error('Error cargando log:', e);
-                const errMsg = (e && e.message) ? e.message : 'Desconocido';
-                logEntries.innerHTML = `<div style="color: #ef4444; text-align: center; padding: 20px;">Error cargando log<br><span style='font-size:11px;color:#9ca3af;'>${errMsg}</span></div>`;
+                console.error('Error loading log:', e);
+                const errMsg = (e && e.message) ? e.message : 'Unknown';
+                const errTitle = typeof t === 'function' ? t('error_loading_log') : 'Error loading log';
+                logEntries.innerHTML = `<div style="color: #ef4444; text-align: center; padding: 20px;">${errTitle}<br><span style='font-size:11px;color:#9ca3af;'>${errMsg}</span></div>`;
                 setTimeout(() => {
                     if (!viewLog.classList.contains('hidden')) {
                         refreshLog();
@@ -1757,7 +2753,8 @@ No escribas NADA MÁS que el JSON crudo, sin markdown de bloques de código.`;
         }
 
         function clearLog() {
-            logEntries.innerHTML = '<div class="text-gray-500 text-center py-4">Log limpiado</div>';
+            const msg = typeof t === 'function' ? t('log_cleared') : 'Log cleared';
+            logEntries.innerHTML = '<div class="text-gray-500 text-center py-4">' + msg + '</div>';
         }
 
         // Actualizar log cada 2 segundos si está visible
@@ -1768,6 +2765,42 @@ No escribas NADA MÁS que el JSON crudo, sin markdown de bloques de código.`;
         }, 2000);
 
         updateFilterButtons();
+
+        // === Economy Drawer Toggle (Auth Pill) ===
+        (function initEconomyDrawerToggle() {
+            var pill = document.getElementById('authPill');
+            var drawer = document.getElementById('economyDrawer');
+            var closeBtn = document.getElementById('economyDrawerClose');
+            if (!pill || !drawer) return;
+
+            function setOpen(open) {
+                if (open) {
+                    drawer.classList.remove('hidden');
+                    pill.setAttribute('aria-expanded', 'true');
+                } else {
+                    drawer.classList.add('hidden');
+                    pill.setAttribute('aria-expanded', 'false');
+                }
+            }
+
+            function isOpen() {
+                return !drawer.classList.contains('hidden');
+            }
+
+            pill.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                setOpen(!isOpen());
+            });
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setOpen(false);
+                });
+            }
+        })();
 
         // Iniciar
         gameLoop();

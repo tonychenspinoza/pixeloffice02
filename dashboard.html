@@ -1,13 +1,16 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Oficina Pixel</title>
+    <title>Pixel Control Panel</title>
+    <span data-i18n-title-page="panel_title" class="hidden" aria-hidden="true"></span>
+    <script src="i18n.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
             --office-bg-url: url('assets/oficina-placeholder.png');
+            --ext-bg-url: url('assets/meeting.png');
         }
         body { background: #1a1a2e; color: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow-x: hidden; }
         .pixel-art {
@@ -27,6 +30,16 @@
             width: fit-content;
             position: relative;
         }
+        .grid-container-ext {
+            display: grid;
+            grid-template-columns: repeat(16, 20px);
+            grid-template-rows: repeat(8, 20px);
+            gap: 1px;
+            background: #333;
+            border: 2px solid #555;
+            width: fit-content;
+            position: relative;
+        }
         .grid-bg-img {
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
@@ -34,6 +47,24 @@
             opacity: 0.4;
             background-image: var(--office-bg-url);
             background-size: 100% 100%;
+            z-index: 0;
+            image-rendering: pixelated;
+        }
+        .grid-bg-img-ext {
+            position: absolute;
+            /* Keep meeting.png scale from the previous editor size (20x10) */
+            width: 423px;  /* 20*20 + 19*1 + border(4) */
+            height: 213px; /* 10*20 + 9*1 + border(4) */
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0.6;
+            background-image: var(--ext-bg-url);
+            /* Show the entire image, never crop */
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
             z-index: 0;
             image-rendering: pixelated;
         }
@@ -73,17 +104,19 @@
     <!-- LOGIN SCREEN -->
     <div id="loginScreen" class="absolute inset-0 z-50 flex items-center justify-center bg-[#0f0f1a] hidden">
         <div class="bg-gray-800 p-8 rounded-xl shadow-2xl border border-gray-700 w-full max-w-sm">
-            <h1 class="text-3xl font-bold mb-6 text-center text-blue-400">Acceso Admin</h1>
+            <h1 class="text-3xl font-bold mb-6 text-center text-blue-400" data-i18n="login_title">Admin Access</h1>
             <form id="loginForm" onsubmit="event.preventDefault(); checkLogin();">
                 <div class="mb-4">
-                    <label class="block text-sm font-medium mb-1 text-slate-300">Contraseña</label>
-                    <input type="password" id="passwordInput" class="w-full bg-slate-900 border border-slate-600 rounded px-4 py-2 focus:outline-none focus:border-blue-500 text-white" placeholder="Introduce la contraseña" autocomplete="current-password">
-                    <p id="loginError" class="text-red-500 text-sm mt-2 hidden">Contraseña incorrecta.</p>
+                    <label class="block text-sm font-medium mb-1 text-slate-300" data-i18n="password">Password</label>
+                    <input type="password" id="passwordInput" class="w-full bg-slate-900 border border-slate-600 rounded px-4 py-2 focus:outline-none focus:border-blue-500 text-white" data-i18n="password_placeholder" data-i18n-placeholder="1" placeholder="Enter password" autocomplete="current-password">
+                    <p id="loginError" class="text-red-500 text-sm mt-2 hidden" data-i18n="login_error">Wrong password.</p>
                 </div>
-                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded transition-colors shadow shadow-blue-500/30">
-                    Ingresar
-                </button>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded transition-colors shadow shadow-blue-500/30" data-i18n="login_btn">Log in</button>
             </form>
+            <div class="mt-4 flex gap-2 justify-center">
+                <button type="button" onclick="pixelI18n.setLang('en')" class="px-2 py-1 text-xs rounded bg-slate-700 hover:bg-slate-600" id="langEn">EN</button>
+                <button type="button" onclick="pixelI18n.setLang('zh-CN')" class="px-2 py-1 text-xs rounded bg-slate-700 hover:bg-slate-600" id="langZh">简体</button>
+            </div>
         </div>
     </div>
 
@@ -95,27 +128,35 @@
             <div class="max-w-7xl mx-auto flex justify-between items-center">
                 <h1 class="text-2xl font-bold text-blue-400 flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
-                    Panel de Control Pixel
+                    <span data-i18n="panel_title">Pixel Control Panel</span>
                 </h1>
                 
-                <div class="flex gap-4">
-                    <button onclick="exportConfig()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow shadow-blue-500/30 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                        Exportar
-                    </button>
-                    <button onclick="document.getElementById('importConfigInput').click()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow shadow-purple-500/30 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-                        Importar
-                    </button>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm text-slate-400 flex gap-1">
+                        <button type="button" onclick="pixelI18n.setLang('en')" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600" id="langEn">EN</button>
+                        <button type="button" onclick="pixelI18n.setLang('zh-CN')" class="px-2 py-1 rounded bg-slate-700 hover:bg-slate-600" id="langZh">简体</button>
+                    </span>
+                    <button onclick="exportConfig()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow shadow-blue-500/30 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span data-i18n="export">Export</span></button>
+                    <button onclick="document.getElementById('importConfigInput').click()" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-4 rounded-lg transition-colors shadow shadow-purple-500/30 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg><span data-i18n="import">Import</span></button>
                     <input type="file" id="importConfigInput" accept=".json" class="hidden" onchange="importConfig(event)">
-                    
-                    <button onclick="saveAllAndGoToApp()" class="bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow shadow-green-500/30 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                        Guardar e Ir a la Oficina
-                    </button>
-                    <button onclick="logout()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-2 px-4 rounded transition-colors border border-slate-600">
-                        Salir
-                    </button>
+                    <button onclick="saveAllAndGoToApp()" class="bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow shadow-green-500/30 flex items-center gap-2"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg><span data-i18n="save_and_go">Save & Go to Office</span></button>
+                    <button onclick="logout()" class="bg-slate-700 hover:bg-slate-600 text-slate-300 font-bold py-2 px-4 rounded transition-colors border border-slate-600"><span data-i18n="logout">Log out</span></button>
+                </div>
+            </div>
+            <!-- API 配置：醒目位置，始终可见 -->
+            <div class="border-t border-slate-700 bg-slate-800/95 px-4 py-3 flex flex-wrap items-center gap-4">
+                <span class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+                    <span data-i18n="api_status">API</span>
+                    <span id="apiStatusBadge" class="text-xs px-2 py-0.5 rounded-full bg-amber-900/60 text-amber-200" data-i18n="api_not_configured">Not configured</span>
+                </span>
+                <p class="text-xs text-slate-500 hidden sm:inline" data-i18n="paste_key_below">Paste your Gemini API key below (saved locally).</p>
+                <div class="flex items-center gap-2 flex-1 min-w-0 max-w-md">
+                    <input type="password" id="geminiApiKey" onchange="saveApiKey()" spellcheck="false" class="flex-1 bg-slate-900 border border-slate-600 text-xs px-3 py-2 rounded text-white focus:outline-none focus:border-blue-500 placeholder-slate-500" data-i18n="api_key_placeholder" placeholder="AIzaSy...">
+                    <select id="geminiModelSelect" onchange="saveApiKey()" class="bg-slate-900 border border-slate-600 text-xs px-2 py-2 rounded text-white focus:outline-none focus:border-blue-500">
+                        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                    </select>
+                    <button type="button" onclick="saveApiKey(); updateApiBadge();" class="px-3 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium rounded transition-colors shrink-0" data-i18n="save_key">Save key</button>
                 </div>
             </div>
         </header>
@@ -125,11 +166,11 @@
             <div class="max-w-7xl mx-auto flex gap-6 px-4">
                 <button onclick="switchTab('chars')" id="tabBtnChars" class="py-3 px-2 text-sm font-bold tab-active flex items-center gap-2 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    Personajes y Ubicación
+                    <span data-i18n="tab_chars">Characters & Location</span>
                 </button>
                 <button onclick="switchTab('map')" id="tabBtnMap" class="py-3 px-2 text-sm font-bold tab-inactive flex items-center gap-2 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line></svg>
-                    Colisiones y Salas (IA)
+                    <span data-i18n="tab_map">Collisions & Rooms (AI)</span>
                 </button>
             </div>
         </div>
@@ -143,15 +184,15 @@
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1 min-h-0 items-start">
                     
                     <div class="bg-slate-800 rounded-xl p-6 shadow-lg border border-slate-700 max-h-full flex flex-col">
-                        <h2 class="text-xl font-semibold mb-4 text-slate-200 shrink-0">Configuración Individual</h2>
+                        <h2 class="text-xl font-semibold mb-2 text-slate-200 shrink-0" data-i18n="individual_config">Individual Settings</h2>
                         <div id="characterList" class="space-y-4 overflow-y-auto pr-2 pb-4">
                             <!-- Generado por JS -->
                         </div>
                     </div>
 
                     <div class="bg-slate-800 rounded-xl p-6 shadow-lg border border-slate-700 sticky top-0">
-                        <h2 class="text-xl font-semibold mb-2 text-slate-200">Mapa de Ubicación Inicial</h2>
-                        <p class="text-sm text-slate-400 mb-4" id="mapInstruction">Selecciona un personaje en la lista para ubicarlo.</p>
+                        <h2 class="text-xl font-semibold mb-2 text-slate-200" data-i18n="location_map">Initial Location Map</h2>
+                        <p class="text-sm text-slate-400 mb-4" id="mapInstruction" data-i18n="map_instruction">Select a character in the list to place them.</p>
                         
                         <!-- Contenedor del minimapa -->
                         <div class="relative mx-auto border-2 border-slate-600 rounded overflow-hidden shadow-inner bg-slate-900" style="width: 320px; height: 400px; cursor: crosshair;" onclick="handleMinimapClick(event)" id="minimapWrap">
@@ -169,7 +210,7 @@
                 <!-- Panel Central: Editor Grid -->
                 <div class="flex-1 bg-slate-800 rounded-xl shadow-lg border border-slate-700 flex flex-col overflow-hidden">
                     <div class="bg-slate-900 p-3 border-b border-slate-700 flex justify-between items-center">
-                        <h2 class="text-lg font-bold text-white">Editor de Plano</h2>
+                        <h2 class="text-lg font-bold text-white" data-i18n="floor_editor">Floor Editor</h2>
                         <div class="flex gap-2">
                             <span class="text-xs bg-slate-800 text-slate-400 px-3 py-1 rounded border border-slate-700 font-mono" id="coordTracker">X: 0, Y: 0</span>
                         </div>
@@ -178,27 +219,28 @@
                     <!-- Barra de herramientas (Top) -->
                     <div class="bg-slate-800 p-2 border-b border-slate-700 flex flex-wrap gap-2 items-center justify-center shadow-inner">
                         
-                        <div class="text-xs font-bold text-slate-400 uppercase mr-2 tracking-wider">Terreno:</div>
-                        
-                        <button onclick="setMapBrush('terrain', 0)" id="brush-0" class="brush-btn px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs rounded border border-slate-500 shadow-sm flex items-center gap-2 transition-colors">
-                            <div class="w-3 h-3 bg-gray-500 rounded-sm border border-gray-900"></div> Suelo (Borrar)
-                        </button>
-                        <button onclick="setMapBrush('terrain', 1)" id="brush-1" class="brush-btn px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs rounded border border-slate-500 shadow-sm flex items-center gap-2 transition-colors">
-                            <div class="w-3 h-3 bg-red-500 rounded-sm opacity-80 border border-gray-900"></div> Pared (Muro)
-                        </button>
-                        <button onclick="setMapBrush('terrain', 2)" id="brush-2" class="brush-btn px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs rounded border border-slate-500 shadow-sm flex items-center gap-2 transition-colors">
-                            <div class="w-3 h-3 bg-yellow-500 rounded-sm opacity-80 border border-gray-900"></div> Puerta
-                        </button>
-                        <button onclick="setMapBrush('terrain', 3)" id="brush-3" class="brush-btn px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs rounded border border-slate-500 shadow-sm flex items-center gap-2 transition-colors">
-                            <div class="w-3 h-3 bg-green-500 rounded-sm opacity-80 border border-gray-900"></div> Silla (Destino)
-                        </button>
+                        <div class="text-xs font-bold text-slate-400 uppercase mr-2 tracking-wider" data-i18n="terrain">Terrain:</div>
+                        <button onclick="setMapBrush('terrain', 0)" id="brush-0" class="brush-btn px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs rounded border border-slate-500 shadow-sm flex items-center gap-2 transition-colors"><div class="w-3 h-3 bg-gray-500 rounded-sm border border-gray-900 shrink-0"></div><span data-i18n="floor_erase">Floor (Erase)</span></button>
+                        <button onclick="setMapBrush('terrain', 1)" id="brush-1" class="brush-btn px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs rounded border border-slate-500 shadow-sm flex items-center gap-2 transition-colors"><div class="w-3 h-3 bg-red-500 rounded-sm opacity-80 border border-gray-900 shrink-0"></div><span data-i18n="wall">Wall</span></button>
+                        <button onclick="setMapBrush('terrain', 2)" id="brush-2" class="brush-btn px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs rounded border border-slate-500 shadow-sm flex items-center gap-2 transition-colors"><div class="w-3 h-3 bg-yellow-500 rounded-sm opacity-80 border border-gray-900 shrink-0"></div><span data-i18n="door">Door</span></button>
+                        <button onclick="setMapBrush('terrain', 3)" id="brush-3" class="brush-btn px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-xs rounded border border-slate-500 shadow-sm flex items-center gap-2 transition-colors"><div class="w-3 h-3 bg-green-500 rounded-sm opacity-80 border border-gray-900 shrink-0"></div><span data-i18n="chair_dest">Chair (Destination)</span></button>
                     </div>
 
                     <div class="flex-1 overflow-auto bg-[#0f0f1a] flex items-center justify-center p-4">
                         <!-- El grid en sí -->
-                        <div id="interactiveGrid" class="grid-container shadow-[0_0_20px_rgba(0,0,0,0.5)]">
-                            <div class="grid-bg-img"></div>
-                            <!-- Celdas via JS -->
+                        <div class="flex flex-col gap-8 items-center">
+                            <div id="interactiveGrid" class="grid-container shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+                                <div class="grid-bg-img"></div>
+                                <!-- Celdas via JS -->
+                            </div>
+
+                            <!-- Bottom Extension Editor (16x8) -->
+                            <div class="w-full flex flex-col items-center gap-2">
+                                <div class="text-sm font-semibold text-slate-200">Bottom Extension Editor (16x8)</div>
+                                <div id="interactiveGridExt" class="grid-container-ext shadow-[0_0_20px_rgba(0,0,0,0.5)]">
+                                    <!-- Celdas via JS -->
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -208,39 +250,44 @@
                     
                     <div class="bg-slate-800 rounded-xl flex-1 border border-slate-700 shadow-lg flex flex-col overflow-hidden">
                         <div class="p-3 border-b border-slate-700 bg-slate-900 flex justify-between items-center">
-                            <h3 class="text-sm font-bold text-white">Mapeo Salas Inteligencia Art.</h3>
+                            <h3 class="text-sm font-bold text-white" data-i18n="ai_room_mapping">AI Room Mapping</h3>
                         </div>
-                        
                         <div class="p-3 border-b border-slate-700 bg-slate-800">
                             <button onclick="setMapBrush('room')" id="brush-room" class="w-full brush-btn px-3 py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs rounded border border-purple-500 shadow flex justify-center items-center gap-2 transition-colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
-                                Pintar Salas (IA)
+                                <span data-i18n="paint_rooms_ai">Paint Rooms (AI)</span>
                             </button>
-                            <p class="text-[10px] text-slate-400 mt-2 text-center leading-tight">Activa este pincel y selecciona una sala abajo para vincular secciones a esa sala.</p>
+                            <p class="text-[10px] text-slate-400 mt-2 text-center leading-tight" data-i18n="paint_rooms_hint">Activate this brush and select a room below to link sections to that room.</p>
                         </div>
-
-                        <div class="flex-1 overflow-y-auto p-3" id="roomListDashboard">
-                            <!-- JS Rooms -->
-                        </div>
-
+                        <div class="flex-1 overflow-y-auto p-3" id="roomListDashboard"></div>
                         <div class="p-3 border-t border-slate-700 bg-slate-900">
                             <button onclick="addNewRoom()" class="w-full py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs rounded border border-slate-500 border-dashed transition-colors flex items-center justify-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                Nueva Habitación
+                                <span data-i18n="new_room">New Room</span>
                             </button>
                         </div>
                     </div>
 
-                        <!-- Configuración IA -->
-                        <div class="bg-gray-800 p-4 rounded-xl border border-gray-700 shadow-lg shrink-0">
-                            <h3 class="text-xs font-bold text-blue-400 mb-2 flex items-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                                API Inteligencia Artificial
-                            </h3>
-                            <label class="block text-[10px] text-slate-400 mb-1">Gemini API Key</label>
-                            <input type="password" id="geminiApiKey" onchange="saveApiKey()" spellcheck="false" class="w-full bg-slate-900 border border-slate-600 text-xs px-2 py-1.5 rounded text-white focus:outline-none focus:border-blue-400 mb-2" placeholder="AIzaSy...">
-                            <p class="text-[9px] text-slate-500 leading-tight">Modelo configurado: <strong class="text-slate-300">gemini-2.5-flash</strong><br>Para procesar comandos de voz naturales.</p>
+                    <!-- Ext rooms -->
+                    <div class="bg-slate-800 rounded-xl flex-1 border border-slate-700 shadow-lg flex flex-col overflow-hidden">
+                        <div class="p-3 border-b border-slate-700 bg-slate-900 flex justify-between items-center">
+                            <h3 class="text-sm font-bold text-white">Ext Room Mapping (16x8)</h3>
                         </div>
+                        <div class="p-3 border-b border-slate-700 bg-slate-800">
+                            <button onclick="setMapBrush('room')" id="brush-room-ext" class="w-full brush-btn px-3 py-2 bg-purple-700 hover:bg-purple-600 text-white text-xs rounded border border-purple-500 shadow flex justify-center items-center gap-2 transition-colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path><path d="M2 2l7.586 7.586"></path><circle cx="11" cy="11" r="2"></circle></svg>
+                                <span>Paint Rooms (Ext)</span>
+                            </button>
+                            <p class="text-[10px] text-slate-400 mt-2 text-center leading-tight">Select an Ext room then paint tiles to assign chair seats.</p>
+                        </div>
+                        <div class="flex-1 overflow-y-auto p-3" id="roomListDashboardExt"></div>
+                        <div class="p-3 border-t border-slate-700 bg-slate-900">
+                            <button onclick="addNewRoomExt()" class="w-full py-2 bg-slate-700 hover:bg-slate-600 text-white text-xs rounded border border-slate-500 border-dashed transition-colors flex items-center justify-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                <span>New Room (Ext)</span>
+                            </button>
+                        </div>
+                    </div>
             </div>
 
 
@@ -248,7 +295,8 @@
         // CONFIG CONSTANTS  (Using map size from index)
         const COLS = 20;
         const ROWS = 25;
-        const NUM_CHARS = 6;
+        const MIN_CHARS = 6;
+        let NUM_CHARS = MIN_CHARS; // 仅用于兜底生成默认角色；实际角色数量以服务端 config.agents 为准
         const MINIMAP_SCALE = 0.5; // (320/640)
         const TILE_SIZE = 32;
 
@@ -287,6 +335,21 @@
         let charConfig = [];
         let collisionMap = [];
         let aiRooms = [];
+        const COLS_EXT = 16;
+        const ROWS_EXT = 8;
+        let collisionMapExt = [];
+        let aiRoomsExt = [];
+        let activeRoomIdExt = null;
+
+        // ================= Queue preview (Ext 16x8/room) =================
+        const EXT_TILE_PX = 20; // must match .grid-cell width/height
+        const EXT_TILE_GAP_PX = 1; // must match .grid-container-ext gap
+        const QUEUE_PREVIEW_COUNT = 6;
+        let queuePreviewExt = null;
+        let queueAnimExt = 0;
+        let queueAnchorsExt = [];
+        let queueFacingsExt = [];
+        let queueDirtyExt = true;
         
         let selectedCharId = null;
         
@@ -296,12 +359,37 @@
         let activeRoomId = null;          // which room we are painting
         let isMouseDown = false;
 
-        // AUTH
+        // AUTH & i18n
+        function applyDashboardLang() {
+            if (window.pixelI18n) {
+                window.pixelI18n.applyPage();
+                document.documentElement.lang = window.pixelI18n.getLang() === 'zh-CN' ? 'zh-Hans' : 'en';
+                var eb = document.getElementById('langEn'), zb = document.getElementById('langZh');
+                if (eb) eb.style.background = window.pixelI18n.getLang() === 'en' ? '#4b5563' : '#374151';
+                if (zb) zb.style.background = window.pixelI18n.getLang() === 'zh-CN' ? '#4b5563' : '#374151';
+            }
+        }
         async function initApp() {
+            applyDashboardLang();
             if (sessionStorage.getItem('pixelAdminAuth') === 'true') {
                 await showDashboard();
             } else {
                 document.getElementById('loginScreen').classList.remove('hidden');
+            }
+            if (window.pixelI18n) {
+                window.onLangChange = function() {
+                    applyDashboardLang();
+                    if (typeof updateApiBadge === 'function') updateApiBadge();
+                    if (document.getElementById('dashboardScreen') && !document.getElementById('dashboardScreen').classList.contains('hidden')) {
+                        renderCharacters();
+                        renderRoomsList();
+                        if (selectedCharId !== null && charConfig[selectedCharId]) {
+                            document.getElementById('mapInstruction').innerHTML = (typeof t === 'function' ? t('map_click_place') : 'Click on the map to place') + ' <span class="text-blue-400 font-bold">' + charConfig[selectedCharId].name + '</span>';
+                        } else {
+                            document.getElementById('mapInstruction').textContent = typeof t === 'function' ? t('map_instruction') : 'Select a character in the list to place them.';
+                        }
+                    }
+                };
             }
         }
 
@@ -326,6 +414,7 @@
             } catch (error) {
                 console.error('Error al verificar contraseña', error);
             }
+            document.getElementById('loginError').textContent = typeof t === 'function' ? t('login_error') : 'Wrong password.';
             document.getElementById('loginError').classList.remove('hidden');
         }
 
@@ -369,17 +458,36 @@
             renderMinimapMarkers();
             renderGrid();
             renderRoomsList();
+
+            initExtState();
+            renderGridExt();
+            renderRoomsListExt();
+            initQueuePreviewExt();
             
         }
 
         // LOAD / SAVE from SERVER
+        function updateApiBadge() {
+            const badge = document.getElementById('apiStatusBadge');
+            if (!badge) return;
+            const key = localStorage.getItem('pixel_gemini_api_key');
+            const configured = key && key.trim().length > 0;
+            badge.textContent = typeof t === 'function' ? t(configured ? 'api_configured' : 'api_not_configured') : (configured ? 'Configured' : 'Not configured');
+            badge.className = 'text-xs px-2 py-0.5 rounded-full ' + (configured ? 'bg-emerald-900/60 text-emerald-200' : 'bg-amber-900/60 text-amber-200');
+        }
+
         async function loadAllData() {
-            // API Key (localStorage - personal)
+            // API Key & Model (localStorage - personal)
             const savedAPI = localStorage.getItem('pixel_gemini_api_key');
-            if (savedAPI) {
-                const el = document.getElementById('geminiApiKey');
-                if (el) el.value = savedAPI;
+            const apiEl = document.getElementById('geminiApiKey');
+            if (apiEl) apiEl.value = savedAPI || '';
+            const modelEl = document.getElementById('geminiModelSelect');
+            const savedModel = localStorage.getItem('pixel_gemini_model') || 'gemini-2.0-flash';
+            if (modelEl) {
+                modelEl.value = savedModel;
+                if (!modelEl.querySelector('option[value="' + savedModel + '"]')) modelEl.value = 'gemini-2.0-flash';
             }
+            updateApiBadge();
 
             try {
                 // Load from server
@@ -398,18 +506,29 @@
                         x: a.x ? Math.floor(a.x / 32) : null,
                         y: a.y ? Math.floor(a.y / 32) : null,
                         role: a.role || '',
-                        room: '',
+                        room: a.room || '',
                         personality: 'Trabajador',
-                        visible: a.active !== false
+                        visible: a.active !== false,
+                        openclawEnabled: a.openclawEnabled === true,
+                        openclawAgentId: a.openclawAgentId || '',
+                        openclawSoul: a.openclawSoul || '',
+                        openclawMemory: a.openclawMemory || '',
+                        openclawSkills: a.openclawSkills || '',
+                        channelType: a.channelType || '',
+                        channelTelegramBotToken: a.channelTelegramBotToken || ''
                     }));
                 } else {
                     throw new Error('No server config');
                 }
 
-                // Assure 6 chars
-                while(charConfig.length < NUM_CHARS) {
-                    charConfig.push({ id: charConfig.length, name: `Personaje ${charConfig.length+1}`, x: null, y: null, role:'', room:'', personality:'Trabajador', visible:true });
+                // Assure minimum chars (legacy compatibility)
+                var personaLabel = typeof t === 'function' ? t('persona') : 'Character';
+                while(charConfig.length < MIN_CHARS) {
+                    const maxId = charConfig.reduce((m, c) => Math.max(m, (c && c.id != null ? parseInt(c.id, 10) : -1)), -1);
+                    const nextId = (isNaN(maxId) ? -1 : maxId) + 1;
+                    charConfig.push({ id: nextId, name: personaLabel + ' ' + (charConfig.length+1), x: null, y: null, role:'', room:'', personality:'', visible:true, openclawSoul:'', openclawMemory:'', openclawSkills:'', channelType:'', channelTelegramBotToken:'' });
                 }
+                NUM_CHARS = Math.max(MIN_CHARS, charConfig.length);
 
                 // 2. Collision from server
                 if (collisionRes && collisionRes.ok) {
@@ -446,11 +565,19 @@
                     id: c.id,
                     name: c.name,
                     role: c.role,
+                    room: c.room || '',
                     color: c.id,
                     x: c.x !== null ? c.x * 32 + 16 : 320,
                     y: c.y !== null ? c.y * 32 + 16 : 400,
                     state: 'idle',
-                    active: c.visible !== false
+                    active: c.visible !== false,
+                    openclawEnabled: c.openclawEnabled === true,
+                    openclawAgentId: c.openclawAgentId || undefined,
+                    openclawSoul: c.openclawSoul || undefined,
+                    openclawMemory: c.openclawMemory || undefined,
+                    openclawSkills: c.openclawSkills || undefined,
+                    channelType: c.channelType || undefined,
+                    channelTelegramBotToken: c.channelTelegramBotToken || undefined
                 }));
 
                 await fetch('/api/config', {
@@ -473,6 +600,14 @@
                     body: JSON.stringify(aiRooms)
                 });
 
+                // Save Ext (Bottom Extension) to localStorage (no server dependency yet)
+                try {
+                    localStorage.setItem('pixel_office_collision_ext', JSON.stringify(collisionMapExt));
+                    localStorage.setItem('pixelOfficeRoomsExt', JSON.stringify(aiRoomsExt));
+                } catch (e) {
+                    console.warn('Ext save to localStorage failed:', e);
+                }
+
                 console.log('Saved to server');
                 return true;
             } catch(e) {
@@ -483,13 +618,17 @@
 
         function generateDefaultChars() {
             const arr = [];
-            for(let i=0; i<NUM_CHARS; i++) arr.push({id:i, name:'Personaje '+(i+1), x:null, y:null, role:'', room:'', personality:'Trabajador', visible:true});
+            var personaLabel = typeof t === 'function' ? t('persona') : 'Character';
+            for(let i=0; i<MIN_CHARS; i++) arr.push({id:i, name: personaLabel + ' ' + (i+1), x:null, y:null, role:'', room:'', personality:'', visible:true, openclawSoul:'', openclawMemory:'', openclawSkills:'', channelType:'', channelTelegramBotToken:''});
             return arr;
         }
 
         function saveApiKey() {
             const el = document.getElementById('geminiApiKey');
             if (el) localStorage.setItem('pixel_gemini_api_key', el.value);
+            const modelEl = document.getElementById('geminiModelSelect');
+            if (modelEl) localStorage.setItem('pixel_gemini_model', modelEl.value);
+            updateApiBadge();
         }
 
         async function autoSave() {
@@ -507,7 +646,10 @@
                 pixel_office_config: localStorage.getItem('pixel_office_config'),
                 pixel_office_collision: localStorage.getItem('pixel_office_collision'),
                 pixelOfficeRooms: localStorage.getItem('pixelOfficeRooms'),
-                pixel_gemini_api_key: localStorage.getItem('pixel_gemini_api_key')
+                pixel_office_collision_ext: localStorage.getItem('pixel_office_collision_ext'),
+                pixelOfficeRoomsExt: localStorage.getItem('pixelOfficeRoomsExt'),
+                pixel_gemini_api_key: localStorage.getItem('pixel_gemini_api_key'),
+                pixel_gemini_model: localStorage.getItem('pixel_gemini_model')
             };
             
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(config, null, 2));
@@ -536,14 +678,35 @@
                     if (config.pixelOfficeRooms) {
                         aiRooms = JSON.parse(config.pixelOfficeRooms);
                     }
+                    if (config.pixel_office_collision_ext) {
+                        try {
+                            collisionMapExt = JSON.parse(config.pixel_office_collision_ext);
+                            localStorage.setItem('pixel_office_collision_ext', config.pixel_office_collision_ext);
+                        } catch (e) {
+                            console.warn('Invalid ext collision data, keeping current:', e);
+                        }
+                    }
+                    if (config.pixelOfficeRoomsExt) {
+                        try {
+                            aiRoomsExt = JSON.parse(config.pixelOfficeRoomsExt);
+                            localStorage.setItem('pixelOfficeRoomsExt', config.pixelOfficeRoomsExt);
+                        } catch (e) {
+                            console.warn('Invalid ext rooms data, keeping current:', e);
+                        }
+                    }
+                    // Normalize ext state to expected ext grid shape (16x8)
+                    initExtState();
                     if (config.pixel_gemini_api_key) {
                         localStorage.setItem('pixel_gemini_api_key', config.pixel_gemini_api_key);
                         const apiKeyInput = document.getElementById('geminiApiKey');
-                        if (apiKeyInput) {
-                            apiKeyInput.value = config.pixel_gemini_api_key;
-                        }
+                        if (apiKeyInput) apiKeyInput.value = config.pixel_gemini_api_key;
                     }
-                    
+                    if (config.pixel_gemini_model) {
+                        localStorage.setItem('pixel_gemini_model', config.pixel_gemini_model);
+                        const modelSelect = document.getElementById('geminiModelSelect');
+                        if (modelSelect && config.pixel_gemini_model) modelSelect.value = config.pixel_gemini_model;
+                    }
+                    updateApiBadge();
                     // Save to server
                     await saveToServer();
                     
@@ -552,11 +715,13 @@
                     renderMinimapMarkers();
                     renderGrid();
                     renderRoomsList();
+                    renderGridExt();
+                    renderRoomsListExt();
                     
-                    alert('Configuración importada y guardada en servidor.');
+                    alert(typeof t === 'function' ? t('import_success') : 'Config imported and saved to server.');
                 } catch (error) {
-                    console.error('Error al parsear el archivo JSON', error);
-                    alert('Error al importar la configuración. Archivo no válido.');
+                    console.error('Error parsing JSON file', error);
+                    alert(typeof t === 'function' ? t('import_error') : 'Error importing config. Invalid file.');
                 }
             };
             reader.readAsText(file);
@@ -577,13 +742,17 @@
                 const el = document.createElement('div');
                 el.className = `flex flex-col gap-2 p-4 rounded-xl transition-all border-2 ${isSel ? 'bg-blue-900/60 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.3)]' : 'bg-slate-800/80 border-slate-700 hover:bg-slate-700'}`;
 
-                // Populate rooms for select
-                let roomOptions = '<option value="">Ninguna</option>';
+                var noneOpt = typeof t === 'function' ? t('none') : 'None';
+                let roomOptions = '<option value="">' + noneOpt + '</option>';
                 aiRooms.forEach(r => {
                     roomOptions += `<option value="${r.name}" ${char.room === r.name ? 'selected' : ''}>${r.name}</option>`;
                 });
-
-                let posText = char.x !== null ? `Coordenada: [${char.x}, ${char.y}]` : 'Posición Aleatoria';
+                var coordLabel = typeof t === 'function' ? t('coord') : 'Coordinate';
+                var randomPos = typeof t === 'function' ? t('random_position') : 'Random position';
+                let posText = char.x !== null ? (coordLabel + ': [' + char.x + ', ' + char.y + ']') : randomPos;
+                var nameLabel = typeof t === 'function' ? t('name') : 'Name';
+                var showHideTitle = typeof t === 'function' ? t('show_hide_char') : 'Show/Hide character';
+                var rolePh = typeof t === 'function' ? t('role_placeholder') : 'e.g. Developer';
                 
                 el.innerHTML = `
                     <div class="flex items-center gap-4">
@@ -591,47 +760,235 @@
                             <div style="${spriteStyle}"></div>
                         </div>
                         <div class="flex-1 min-w-0">
-                            <label class="block text-xs text-slate-400 mb-1">Nombre</label>
+                            <label class="block text-xs text-slate-400 mb-1">${nameLabel}</label>
                             <input type="text" value="${char.name}" onchange="updateCharItem(${char.id}, 'name', this.value)" class="w-full bg-slate-900 border ${isSel ? 'border-blue-400' : 'border-slate-600'} rounded px-3 py-1.5 outline-none text-white text-sm focus:border-blue-400 transition-colors">
                             <div class="mt-1 text-[11px] ${char.x !== null ? 'text-green-400' : 'text-slate-400'} font-mono">${posText}</div>
                         </div>
                         <div class="flex flex-col items-center gap-2 shrink-0">
-                             <div class="flex items-center gap-2" title="Mostrar/Ocultar personaje">
-                                 <span class="text-[10px] text-slate-400 font-semibold uppercase">Visible</span>
+                             <div class="flex items-center gap-2" title="${showHideTitle}">
+                                 <span class="text-[10px] text-slate-400 font-semibold uppercase">${typeof t === 'function' ? t('visible') : 'Visible'}</span>
                                  <label class="relative inline-flex items-center cursor-pointer">
                                      <input type="checkbox" class="sr-only peer" onchange="updateCharItem(${char.id}, 'visible', this.checked)" ${char.visible !== false ? 'checked' : ''}>
                                      <div class="w-8 h-4 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-blue-500"></div>
                                  </label>
                              </div>
                              <button onclick="selectCharForPlacement(${char.id})" class="${isSel ? 'bg-blue-600 text-white border border-blue-400 shadow-md' : 'bg-slate-700 text-slate-300 hover:bg-slate-600 border border-slate-600'} w-full text-xs font-bold py-1.5 px-3 rounded-lg transition-colors flex items-center justify-center gap-1">
-                                 📍 <span>${isSel ? 'Situar...' : 'Ubicar'}</span>
+                                 📍 <span>${isSel ? (typeof t === 'function' ? t('btn_placing') : 'Placing...') : (typeof t === 'function' ? t('btn_place') : 'Place')}</span>
                              </button>
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 mt-2">
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-1 uppercase">Cargo / Rol</label>
-                            <input type="text" placeholder="Ej: Desarrollador" value="${char.role || ''}" onchange="updateCharItem(${char.id}, 'role', this.value)" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 outline-none text-white text-xs focus:border-blue-400 transition-colors">
+                            <label class="block text-[10px] text-slate-400 mb-1 uppercase">${typeof t === 'function' ? t('label_role') : 'Role'}</label>
+                            <input type="text" placeholder="${rolePh}" value="${char.role || ''}" onchange="updateCharItem(${char.id}, 'role', this.value)" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 outline-none text-white text-xs focus:border-blue-400 transition-colors">
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-1 uppercase">Sala Dfct.</label>
+                            <label class="block text-[10px] text-slate-400 mb-1 uppercase">${typeof t === 'function' ? t('label_room_default') : 'Default Room'}</label>
                             <select onchange="updateCharItem(${char.id}, 'room', this.value)" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 outline-none text-white text-xs focus:border-blue-400 transition-colors">
                                 ${roomOptions}
                             </select>
                         </div>
                         <div>
-                            <label class="block text-[10px] text-slate-400 mb-1 uppercase">Personalidad</label>
+                            <label class="block text-[10px] text-slate-400 mb-1 uppercase">${typeof t === 'function' ? t('label_personality') : 'Personality'}</label>
                             <select onchange="updateCharItem(${char.id}, 'personality', this.value)" class="w-full bg-slate-900 border border-slate-600 rounded px-2 py-1 outline-none text-white text-xs focus:border-blue-400 transition-colors">
-                                <option value="Trabajador" ${char.personality === 'Trabajador' ? 'selected' : ''}>Trabajador</option>
-                                <option value="Inquieto" ${char.personality === 'Inquieto' ? 'selected' : ''}>Inquieto (Camina)</option>
-                                <option value="Perezoso" ${char.personality === 'Perezoso' ? 'selected' : ''}>Perezoso (Charlatán)</option>
+                                <option value="Trabajador" ${char.personality === 'Trabajador' ? 'selected' : ''}>${typeof t === 'function' ? t('personality_trabajador') : 'Worker'}</option>
+                                <option value="Inquieto" ${char.personality === 'Inquieto' ? 'selected' : ''}>${typeof t === 'function' ? t('personality_inquieto') : 'Restless (Walks)'}</option>
+                                <option value="Perezoso" ${char.personality === 'Perezoso' ? 'selected' : ''}>${typeof t === 'function' ? t('personality_perezoso') : 'Lazy (Chatter)'}</option>
                             </select>
                         </div>
                     </div>
+                    <div class="mt-3 pt-3 border-t border-emerald-900/40 rounded-lg bg-slate-900/40 px-2 pb-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="text-[11px] font-semibold text-emerald-400 tracking-wide">OpenClaw 人设</span>
+                            <div class="flex flex-wrap gap-1">
+                                <label class="flex items-center gap-1.5 cursor-pointer text-[10px] text-slate-400">
+                                    <input type="checkbox" class="rounded border-slate-600 bg-slate-900 text-emerald-500" onchange="toggleOpenClaw(${char.id}, this.checked)" ${char.openclawEnabled ? 'checked' : ''}>
+                                    启用对话
+                                </label>
+                                <button type="button" onclick="allocateOpenClaw(${char.id})" class="text-[10px] px-2 py-1 rounded bg-emerald-800 hover:bg-emerald-700 text-white border border-emerald-600">分配 ID</button>
+                                <button type="button" onclick="exportOpenClawFiles(${char.id})" class="text-[10px] px-2 py-1 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-500" title="写入 data/openclaw_export/">导出 .md</button>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-500 mb-2">Agent ID: <code class="text-emerald-600/90">${(char.openclawAgentId || ('pixel_agent_' + char.id)).replace(/</g,'')}</code> · 对应本机 agent 目录下三份文件</p>
+                        <details class="group mb-2 rounded border border-slate-600 bg-slate-900/80 open:border-emerald-700/50" open>
+                            <summary class="cursor-pointer text-[10px] font-medium text-amber-200/90 px-2 py-1.5 select-none">① SOUL.md — 人设 / 性格 / 边界</summary>
+                            <div class="px-2 pb-2 pt-0">
+                                <textarea id="openclawSoul_${char.id}" rows="4" placeholder="# 你是谁、怎么说话、不负责什么…" onchange="updateCharItem(${char.id}, 'openclawSoul', this.value)" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1.5 outline-none text-slate-200 text-xs focus:border-amber-500/50 resize-y min-h-[80px] font-mono"></textarea>
+                            </div>
+                        </details>
+                        <details class="group mb-2 rounded border border-slate-600 bg-slate-900/80">
+                            <summary class="cursor-pointer text-[10px] font-medium text-cyan-200/90 px-2 py-1.5 select-none">② MEMORY — 长期记忆 / 用户与背景</summary>
+                            <div class="px-2 pb-2 pt-0">
+                                <textarea id="openclawMemory_${char.id}" rows="3" placeholder="项目背景、用户偏好、要记住的事实…（OpenClaw 里可对应 MEMORY / USER.md）" onchange="updateCharItem(${char.id}, 'openclawMemory', this.value)" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1.5 outline-none text-slate-200 text-xs focus:border-cyan-500/50 resize-y min-h-[64px] font-mono"></textarea>
+                            </div>
+                        </details>
+                        <details class="group rounded border border-slate-600 bg-slate-900/80">
+                            <summary class="cursor-pointer text-[10px] font-medium text-violet-200/90 px-2 py-1.5 select-none">③ SKILLS — 技能 / 工具 / 工作方式</summary>
+                            <div class="px-2 pb-2 pt-0">
+                                <textarea id="openclawSkills_${char.id}" rows="3" placeholder="会用什么工具、工作流程、和别的 Agent 如何协作…（可对齐 AGENTS.md / Skills）" onchange="updateCharItem(${char.id}, 'openclawSkills', this.value)" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1.5 outline-none text-slate-200 text-xs focus:border-violet-500/50 resize-y min-h-[64px] font-mono"></textarea>
+                            </div>
+                        </details>
+                    </div>
+                    <div class="mt-3 pt-3 border-t border-slate-600/60 rounded-lg bg-slate-900/30 px-2 pb-2">
+                        <div class="flex items-center gap-2 mb-2"><span class="text-[11px] font-semibold text-slate-300 tracking-wide" data-i18n="channel_label">通讯渠道</span></div>
+                        <label class="block text-[10px] text-slate-400 mb-1" data-i18n="channel_type">渠道类型</label>
+                        <select id="channelType_${char.id}" onchange="updateCharItem(${char.id}, 'channelType', this.value); renderCharacters();" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1 text-[11px] text-slate-200 mb-2">
+                            <option value="">无</option>
+                            <option value="telegram">Telegram</option>
+                            <option value="whatsapp">WhatsApp</option>
+                            <option value="wechat">微信</option>
+                            <option value="feishu">飞书</option>
+                        </select>
+                        <div id="channelTelegramBlock_${char.id}" class="channel-telegram-block hidden space-y-1.5">
+                            <label class="block text-[10px] text-slate-400" data-i18n="channel_telegram_token">Bot Token</label>
+                            <input type="password" id="channelTelegramToken_${char.id}" placeholder="从 @BotFather 获取" onchange="updateCharItem(${char.id}, 'channelTelegramBotToken', this.value)" class="w-full bg-slate-950 border border-slate-600 rounded px-2 py-1 text-[11px] text-slate-200 placeholder-slate-500" autocomplete="off">
+                            <button type="button" data-telegram-webhook-id="${char.id}" data-telegram-webhook-agent-id="${char.id}" class="js-telegram-webhook-btn text-[10px] px-2 py-1 rounded bg-sky-700 hover:bg-sky-600 text-white border border-sky-600" data-i18n="channel_telegram_set_webhook">设置 Webhook</button>
+                        </div>
+                        <div id="channelOtherBlock_${char.id}" class="channel-other-block hidden text-[10px] text-slate-500" data-i18n="channel_coming_soon">待开发</div>
+                    </div>
                 `;
                 list.appendChild(el);
+                ['openclawSoul','openclawMemory','openclawSkills'].forEach(function(k) {
+                    var el = document.getElementById(k + '_' + char.id);
+                    if (el) el.value = char[k] || '';
+                });
+                var ctSel = document.getElementById('channelType_' + char.id);
+                if (ctSel) {
+                    ctSel.value = char.channelType || '';
+                    var tgBlock = document.getElementById('channelTelegramBlock_' + char.id);
+                    var otherBlock = document.getElementById('channelOtherBlock_' + char.id);
+                    if (char.channelType === 'telegram') {
+                        if (tgBlock) tgBlock.classList.remove('hidden');
+                        if (otherBlock) otherBlock.classList.add('hidden');
+                    } else if (char.channelType === 'whatsapp' || char.channelType === 'wechat' || char.channelType === 'feishu') {
+                        if (tgBlock) tgBlock.classList.add('hidden');
+                        if (otherBlock) otherBlock.classList.remove('hidden');
+                    } else {
+                        if (tgBlock) tgBlock.classList.add('hidden');
+                        if (otherBlock) otherBlock.classList.add('hidden');
+                    }
+                }
+                var tokenInput = document.getElementById('channelTelegramToken_' + char.id);
+                if (tokenInput) tokenInput.value = char.channelTelegramBotToken || '';
+                var webhookBtn = el.querySelector('.js-telegram-webhook-btn');
+                if (webhookBtn) {
+                    webhookBtn.addEventListener('click', function(ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        ev.stopImmediatePropagation();
+                        var aid = parseInt(webhookBtn.getAttribute('data-telegram-webhook-agent-id'), 10);
+                        if (isNaN(aid)) return false;
+                        var tokenInput = document.getElementById('channelTelegramToken_' + aid);
+                        var token = (tokenInput && tokenInput.value) ? tokenInput.value.trim() : '';
+                        var url = 'set-webhook.html?agentId=' + aid + (token ? ('#' + encodeURIComponent(token)) : '');
+                        window.open(url, '_blank', 'noopener');
+                        return false;
+                    });
+                }
             });
         }
+
+        function toggleOpenClaw(id, enabled) {
+            charConfig[id].openclawEnabled = !!enabled;
+            autoSave();
+        }
+
+        async function allocateOpenClaw(id) {
+            const c = charConfig[id];
+            if (!c) return;
+            try {
+                const res = await fetch('/api/agent/' + id + '/openclaw-allocate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        openclawSoul: c.openclawSoul || '',
+                        openclawMemory: c.openclawMemory || '',
+                        openclawSkills: c.openclawSkills || ''
+                    })
+                });
+                const data = await res.json();
+                if (res.ok && data.openclawAgentId) {
+                    c.openclawAgentId = data.openclawAgentId;
+                    c.openclawEnabled = true;
+                    autoSave();
+                    renderCharacters();
+                } else {
+                    alert(data.error || 'OpenClaw not configured. Set OPENCLAW_GATEWAY_URL in .env');
+                }
+            } catch (e) {
+                alert(e.message || 'Request failed');
+            }
+        }
+
+        async function exportOpenClawFiles(id) {
+            try {
+                const r = await fetch('/api/agent/' + id + '/openclaw-export', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+                const d = await r.json();
+                if (r.ok && d.paths) {
+                    alert('已写入:\\n' + (d.paths || []).join('\\n') + '\\n\\n可复制到 OpenClaw: ~/.openclaw/agents/' + (d.agentId || '') + '/agent/');
+                } else {
+                    alert(d.error || '导出失败');
+                }
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function setTelegramWebhook(id) {
+            if (typeof id === 'undefined' || id === null) {
+                alert('参数错误');
+                return;
+            }
+            var c = (typeof charConfig !== 'undefined' && Array.isArray(charConfig)) ? charConfig.find(function(x) { return x && x.id === id; }) : null;
+            if (!c || c.channelType !== 'telegram') {
+                alert(typeof t === 'function' ? t('channel_telegram_required') : '请先选择渠道为 Telegram 并保存');
+                return;
+            }
+            var tokenEl = document.getElementById('channelTelegramToken_' + id);
+            var token = (tokenEl && tokenEl.value) ? String(tokenEl.value).trim() : (c.channelTelegramBotToken || '').trim();
+            if (!token) {
+                alert('请先填写 Bot Token（从 @BotFather 获取）');
+                return;
+            }
+            var btn = document.querySelector('[data-telegram-webhook-id="' + id + '"]');
+            if (btn) { btn.disabled = true; btn.textContent = '设置中…'; }
+            try {
+                var r = await fetch('/api/agent/' + id + '/telegram-set-webhook', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ channelTelegramBotToken: token })
+                });
+                var raw = await r.text();
+                var d = {};
+                try { d = raw ? JSON.parse(raw) : {}; } catch (_) { d = { error: raw || r.statusText || '请求失败' }; }
+                if (r.ok && d.success) {
+                    alert(typeof t === 'function' ? t('channel_webhook_ok') : 'Webhook 设置成功');
+                } else {
+                    alert(d.error || (typeof t === 'function' ? t('channel_webhook_fail') : '设置失败'));
+                }
+            } catch (e) {
+                alert((typeof t === 'function' ? t('channel_webhook_fail') : '设置失败') + ': ' + (e && e.message ? e.message : String(e)));
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = (typeof t === 'function' && t('channel_telegram_set_webhook')) ? t('channel_telegram_set_webhook') : '设置 Webhook'; }
+            }
+        }
+        window.setTelegramWebhook = setTelegramWebhook;
+
+        document.addEventListener('click', function(e) {
+            var btn = e.target && e.target.closest && e.target.closest('[data-telegram-webhook-agent-id]');
+            if (btn) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                var id = parseInt(btn.getAttribute('data-telegram-webhook-agent-id'), 10);
+                if (isNaN(id)) return false;
+                var tokenInput = document.getElementById('channelTelegramToken_' + id);
+                var token = (tokenInput && tokenInput.value) ? tokenInput.value.trim() : '';
+                var url = 'set-webhook.html?agentId=' + id + (token ? ('#' + encodeURIComponent(token)) : '');
+                window.open(url, '_blank', 'noopener');
+                return false;
+            }
+        }, true);
 
         function updateCharItem(id, key, val) {
             charConfig[id][key] = val;
@@ -644,7 +1001,8 @@
 
         function selectCharForPlacement(id) {
             selectedCharId = id;
-            document.getElementById('mapInstruction').innerHTML = `Haz clic en el mapa derecho para ubicar a <span class="text-blue-400 font-bold">${charConfig[id].name}</span>`;
+            var clickMsg = typeof t === 'function' ? t('map_click_place') : 'Click on the map on the right to place';
+            document.getElementById('mapInstruction').innerHTML = clickMsg + ' <span class="text-blue-400 font-bold">' + charConfig[id].name + '</span>';
             renderCharacters();
             renderMinimapMarkers();
         }
@@ -668,7 +1026,7 @@
                 renderCharacters();
                 renderMinimapMarkers();
                 selectedCharId = null;
-                document.getElementById('mapInstruction').textContent = 'Selecciona un personaje en la lista para ubicarlo.';
+                document.getElementById('mapInstruction').textContent = (typeof t === 'function' ? t('map_instruction') : 'Select a character in the list to place them.');
                 renderCharacters(); // quit highlights
             }
         }
@@ -717,11 +1075,15 @@
                 activeRoomId = null;
             } else if (type === 'room') {
                 const b = document.getElementById('brush-room');
+                const bExt = document.getElementById('brush-room-ext');
                 if(b) b.classList.add('border-blue-400', 'bg-blue-900', 'shadow-[0_0_10px_rgba(59,130,246,0.5)]');
+                if(bExt) bExt.classList.add('border-blue-400', 'bg-blue-900', 'shadow-[0_0_10px_rgba(59,130,246,0.5)]');
                 // Make sure a room is active if available
                 if(!activeRoomId && aiRooms.length > 0) activeRoomId = aiRooms[0].id;
+                if(!activeRoomIdExt && aiRoomsExt.length > 0) activeRoomIdExt = aiRoomsExt[0].id;
             }
             renderRoomsList();
+            renderRoomsListExt();
         }
 
         function renderGrid() {
@@ -765,6 +1127,112 @@
             }
         }
 
+        // ================= EXT GRID (Bottom Extension, 16x8) =================
+        function makeDefaultCollisionMapExt() {
+            const m = [];
+            for (let y = 0; y < ROWS_EXT; y++) {
+                const row = [];
+                for (let x = 0; x < COLS_EXT; x++) row.push(0);
+                m.push(row);
+            }
+            return m;
+        }
+
+        function initExtState() {
+            try {
+                const rawCollision = localStorage.getItem('pixel_office_collision_ext');
+                if (rawCollision) {
+                    const parsed = JSON.parse(rawCollision);
+                    if (Array.isArray(parsed)) collisionMapExt = parsed;
+                }
+            } catch (_) {}
+
+            if (!Array.isArray(collisionMapExt)) {
+                collisionMapExt = makeDefaultCollisionMapExt();
+            }
+
+            // normalize collisionMapExt dimensions
+            for (let y = 0; y < ROWS_EXT; y++) {
+                if (!Array.isArray(collisionMapExt[y])) collisionMapExt[y] = Array(COLS_EXT).fill(0);
+                for (let x = 0; x < COLS_EXT; x++) {
+                    if (collisionMapExt[y][x] === undefined) collisionMapExt[y][x] = 0;
+                }
+            }
+
+            try {
+                const rawRooms = localStorage.getItem('pixelOfficeRoomsExt');
+                if (rawRooms) {
+                    const parsedRooms = JSON.parse(rawRooms);
+                    if (Array.isArray(parsedRooms)) aiRoomsExt = parsedRooms;
+                }
+            } catch (_) {}
+
+            if (!Array.isArray(aiRoomsExt)) aiRoomsExt = [];
+            aiRoomsExt = aiRoomsExt.map((r, idx) => ({
+                id: r && r.id != null ? r.id : (Date.now() + idx + Math.random()),
+                name: (r && r.name) ? r.name : ('Ext Zone ' + (idx + 1)),
+                color: (r && r.color) ? r.color : ROOM_COLORS[idx % ROOM_COLORS.length],
+                tiles: (r && Array.isArray(r.tiles)) ? r.tiles.map(t => ({ x: t.x, y: t.y })) : []
+            }));
+
+            if (aiRoomsExt.length === 0) {
+                aiRoomsExt.push({ id: Date.now(), name: 'Ext Zone 1', color: ROOM_COLORS[0], tiles: [] });
+            }
+            if (!activeRoomIdExt) activeRoomIdExt = aiRoomsExt[0].id;
+        }
+
+        function renderGridExt() {
+            const container = document.getElementById('interactiveGridExt');
+            if (!container) return;
+
+            container.innerHTML = '';
+            const bg = document.createElement('div');
+            bg.className = 'grid-bg-img-ext';
+            // Cache-busting so updated assets/meeting.png is always reloaded
+            bg.style.backgroundImage = `url('assets/meeting.png?cb=${Date.now()}')`;
+            container.appendChild(bg);
+            container.onmousedown = () => { isMouseDown = true; };
+            window.onmouseup = () => { isMouseDown = false; autoSave(); };
+            container.ondragstart = (e) => e.preventDefault();
+
+            const findRoomByTile = (x, y) => {
+                for (const rm of aiRoomsExt) {
+                    if (rm && Array.isArray(rm.tiles) && rm.tiles.some(t => t.x === x && t.y === y)) return rm;
+                }
+                return null;
+            };
+
+            for (let y = 0; y < ROWS_EXT; y++) {
+                for (let x = 0; x < COLS_EXT; x++) {
+                    const val = collisionMapExt[y][x];
+                    const c = document.createElement('div');
+                    c.className = 'grid-cell cell-' + val;
+                    c.dataset.x = x; c.dataset.y = y;
+
+                    c.onmouseenter = (e) => {
+                        const tracker = document.getElementById('coordTracker');
+                        if (tracker) tracker.textContent = `Ext X: ${x}, Y: ${y}`;
+                        if (isMouseDown) paintCellExt(x, y, c);
+                    };
+                    c.onmousedown = (e) => {
+                        e.preventDefault();
+                        paintCellExt(x, y, c);
+                    };
+
+                    const r = findRoomByTile(x, y);
+                    if (r) {
+                        c.style.backgroundColor = hexToRgba(r.color, 0.4);
+                        c.style.border = `1px dashed ${r.color}`;
+                    }
+
+                    container.appendChild(c);
+                }
+            }
+
+            // Rebuild overlay after grid rebuild
+            initQueuePreviewExt(true);
+        }
+
         function paintCell(x, y, node) {
             if (currentBrushType === 'terrain') {
                 collisionMap[y][x] = currentTerrainValue;
@@ -793,7 +1261,7 @@
                         room.tiles = room.tiles.filter(t => !(t.x===x && t.y===y));
                         if(oldLen !== room.tiles.length) {
                              const counterEl = document.getElementById('roomCount_' + room.id);
-                             if (counterEl) counterEl.textContent = 'Celdas: ' + room.tiles.length;
+                             if (counterEl) counterEl.textContent = (typeof t === 'function' ? t('cells') : 'Cells') + ': ' + room.tiles.length;
                         }
                     }
                 });
@@ -810,7 +1278,56 @@
                 
                 // Actualizar solo el contador para optimizar
                 const activeCounter = document.getElementById('roomCount_' + activeRoomId);
-                if (activeCounter) activeCounter.textContent = 'Celdas: ' + active.tiles.length;
+                if (activeCounter) activeCounter.textContent = (typeof t === 'function' ? t('cells') : 'Cells') + ': ' + active.tiles.length;
+            }
+        }
+
+        function paintCellExt(x, y, node) {
+            if (currentBrushType === 'terrain') {
+                collisionMapExt[y][x] = currentTerrainValue;
+                node.className = 'grid-cell cell-' + currentTerrainValue;
+                queueDirtyExt = true;
+
+                // Keep room outline if exists
+                const r = aiRoomsExt.find(rm => Array.isArray(rm.tiles) && rm.tiles.some(t => t.x === x && t.y === y));
+                if (r) {
+                    node.style.backgroundColor = hexToRgba(r.color, 0.4);
+                    node.style.border = `1px dashed ${r.color}`;
+                } else {
+                    node.style.backgroundColor = '';
+                    node.style.border = '';
+                }
+            } else if (currentBrushType === 'room') {
+                if (!activeRoomIdExt) return;
+                const active = aiRoomsExt.find(r => r.id === activeRoomIdExt);
+                if (!active) return;
+
+                const isMine = active.tiles.some(t => t.x === x && t.y === y);
+
+                // Remove from other rooms first
+                aiRoomsExt.forEach(room => {
+                    if (room.id !== activeRoomIdExt) {
+                        const oldLen = room.tiles.length;
+                        room.tiles = room.tiles.filter(t => !(t.x === x && t.y === y));
+                        if (oldLen !== room.tiles.length) {
+                            const counterEl = document.getElementById('roomCountExt_' + room.id);
+                            if (counterEl) counterEl.textContent = (typeof t === 'function' ? t('cells') : 'Cells') + ': ' + room.tiles.length;
+                        }
+                    }
+                });
+
+                if (!isMine) {
+                    active.tiles.push({ x, y });
+                    node.style.backgroundColor = hexToRgba(active.color, 0.4);
+                    node.style.border = `1px dashed ${active.color}`;
+                } else {
+                    active.tiles = active.tiles.filter(t => !(t.x === x && t.y === y));
+                    node.style.backgroundColor = '';
+                    node.style.border = '';
+                }
+
+                const activeCounter = document.getElementById('roomCountExt_' + activeRoomIdExt);
+                if (activeCounter) activeCounter.textContent = (typeof t === 'function' ? t('cells') : 'Cells') + ': ' + active.tiles.length;
             }
         }
 
@@ -819,11 +1336,242 @@
             return result ? `rgba(${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}, ${a})` : null;
         }
 
+        // ================= Queue preview helpers (Ext) =================
+        function scheduleQueuePreviewRecalcExt(delayMs = 200) {
+            if (!queueDirtyExt) queueDirtyExt = true;
+            clearTimeout(scheduleQueuePreviewRecalcExt._t);
+            scheduleQueuePreviewRecalcExt._t = setTimeout(() => {
+                queueDirtyExt = true;
+                initQueuePreviewExt(true);
+            }, delayMs);
+        }
+
+        function pickVisibleCharIds() {
+            const visible = (charConfig || []).filter(c => c && c.visible !== false && c.id != null);
+            return visible.map(c => c.id);
+        }
+
+        function findChairStandTilesExt() {
+            // queue anchor: where chairs are (collision=3), stand one tile behind if possible.
+            const chairs = [];
+            for (let y = 0; y < ROWS_EXT; y++) {
+                for (let x = 0; x < COLS_EXT; x++) {
+                    if (collisionMapExt[y] && collisionMapExt[y][x] === 3) chairs.push({ x, y });
+                }
+            }
+
+            // stable order
+            chairs.sort((a, b) => (a.y - b.y) || (a.x - b.x));
+
+            const stands = [];
+            const isWalkable = (vx, vy) => {
+                if (vx < 0 || vy < 0 || vx >= COLS_EXT || vy >= ROWS_EXT) return false;
+                const v = collisionMapExt[vy] && collisionMapExt[vy][vx];
+                // allow floor (0) and empty (2 door/open), and chair tile itself as fallback
+                return v !== 1;
+            };
+
+            for (const ch of chairs) {
+                // try behind chair (towards smaller y)
+                const candidates = [
+                    { x: ch.x, y: ch.y - 1 },
+                    { x: ch.x, y: ch.y + 1 },
+                    { x: ch.x - 1, y: ch.y },
+                    { x: ch.x + 1, y: ch.y }
+                ];
+                const picked = candidates.find(p => isWalkable(p.x, p.y));
+                stands.push(picked || { x: ch.x, y: ch.y });
+            }
+
+            return stands;
+        }
+
+        function getManualQueuePreviewLayoutExt() {
+            // Manual queue layout for Ext preview:
+            // Person1-2 at x=9 (y=5/6) facing up (towards y=4),
+            // Person3 at (8,6) facing right (towards x=9),
+            // Person4-6 on the x=7/6/5 line facing right.
+            return [
+                { x: 9, y: 5, facing: 'up' },
+                { x: 9, y: 6, facing: 'up' },
+                { x: 8, y: 6, facing: 'right' },
+                { x: 7, y: 6, facing: 'right' },
+                { x: 6, y: 6, facing: 'right' },
+                { x: 5, y: 6, facing: 'right' }
+            ];
+        }
+
+        function applySpriteFacingExt(spriteEl, facing) {
+            // Match index.html Character.drawCharacter idle pose:
+            // - Idle uses colX = 1
+            // - Directions map to rows:
+            //   down => rowY=0, up => rowY=1, right/left => rowY=2 (left is flipped on X)
+            const colX = 1;
+            const rowY = (facing === 'up') ? 1 : (facing === 'down') ? 0 : 2;
+            const flipX = (facing === 'left');
+
+            const SCALE = 2; // dashboard overlay uses scaled sprite sheet (224x192)
+            const sWidth = 16;
+            const sHeight = 32;
+            const xOff = -(colX * sWidth * SCALE);     // px
+            const yOff = -(rowY * sHeight * SCALE);    // px
+
+            spriteEl.style.backgroundPosition = `${xOff}px ${yOff}px`;
+            const baseTransform = 'translate(-50%, -100%) scale(0.62)';
+            spriteEl.style.transform = flipX ? `${baseTransform} scaleX(-1)` : baseTransform;
+        }
+
+        function initQueuePreviewExt(forceRebuild = false) {
+            const container = document.getElementById('interactiveGridExt');
+            if (!container) return;
+
+            if (!forceRebuild && queuePreviewExt && !queueDirtyExt) return;
+            queueDirtyExt = false;
+
+            // Remove previous overlay
+            const old = document.getElementById('queuePreviewExt');
+            if (old) old.remove();
+
+            const overlay = document.createElement('div');
+            overlay.id = 'queuePreviewExt';
+            overlay.style.position = 'absolute';
+            overlay.style.left = '0';
+            overlay.style.top = '0';
+            overlay.style.width = '100%';
+            overlay.style.height = '100%';
+            overlay.style.zIndex = '25';
+            overlay.style.pointerEvents = 'none'; // do not block painting
+            container.appendChild(overlay);
+
+            queuePreviewExt = overlay;
+
+            // Anchors (stand positions)
+            const manual = getManualQueuePreviewLayoutExt();
+            const manualOk = manual &&
+                manual.length >= QUEUE_PREVIEW_COUNT &&
+                manual.slice(0, QUEUE_PREVIEW_COUNT).every(p => (
+                    Number.isFinite(p.x) && Number.isFinite(p.y) &&
+                    p.x >= 0 && p.x < COLS_EXT &&
+                    p.y >= 0 && p.y < ROWS_EXT
+                ));
+
+            if (manualOk) {
+                queueAnchorsExt = manual.slice(0, QUEUE_PREVIEW_COUNT).map(p => ({ x: p.x, y: p.y }));
+                queueFacingsExt = manual.slice(0, QUEUE_PREVIEW_COUNT).map(p => p.facing);
+            } else {
+                const stands = findChairStandTilesExt();
+                const fallbackY = Math.max(0, Math.floor(ROWS_EXT * 0.65));
+                const fallbackXStart = Math.max(0, Math.floor((COLS_EXT - QUEUE_PREVIEW_COUNT) / 2));
+                const fallback = Array.from({ length: QUEUE_PREVIEW_COUNT }, (_, i) => ({ x: fallbackXStart + i, y: fallbackY }));
+                queueAnchorsExt = (stands.length ? stands : fallback).slice(0, QUEUE_PREVIEW_COUNT);
+                queueFacingsExt = Array.from({ length: QUEUE_PREVIEW_COUNT }, () => 'down');
+            }
+
+            const visibleIds = pickVisibleCharIds();
+            const chosen = [];
+            for (let i = 0; i < QUEUE_PREVIEW_COUNT; i++) {
+                const id = visibleIds[i % Math.max(1, visibleIds.length)];
+                chosen.push(id != null ? id : i);
+            }
+
+            // Create sprite nodes
+            queuePreviewExt.innerHTML = '';
+            queuePreviewExt._queueSprites = chosen.map((charId, i) => {
+                const sprite = document.createElement('div');
+                sprite.className = 'queue-ext-sprite';
+
+                const spriteStyle = `width: 32px; height: 64px; background-image: url('assets/characters/char_${charId}.png'); background-position: 0px 0px; background-size: 224px 192px;`;
+                sprite.setAttribute('data-char-id', charId);
+
+                // scale down to fit tiles better
+                sprite.style.position = 'absolute';
+                // transform/background-position set by applySpriteFacingExt below
+                sprite.style.left = '0px';
+                sprite.style.top = '0px';
+                sprite.style.backgroundRepeat = 'no-repeat';
+                sprite.style.backgroundImage = `url('assets/characters/char_${charId}.png')`;
+                sprite.style.backgroundPosition = '0px 0px';
+                sprite.style.backgroundSize = '224px 192px';
+                sprite.style.width = '32px';
+                sprite.style.height = '64px';
+
+                applySpriteFacingExt(sprite, queueFacingsExt[i] || 'down');
+
+                overlay.appendChild(sprite);
+
+                return {
+                    charId,
+                    sprite,
+                    i,
+                    base: queueAnchorsExt[i] || { x: 0, y: 0 },
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.7 + Math.random() * 0.9,
+                    // Keep people near their queue slots.
+                    wanderAmp: 0.08 + Math.random() * 0.04
+                };
+            });
+
+            queueAnimExt = performance.now();
+        }
+
+        function tickQueuePreviewExt(now) {
+            if (!queuePreviewExt || !queuePreviewExt._queueSprites) return;
+
+            // Recalc if dirty (chairs changed)
+            if (queueDirtyExt) {
+                initQueuePreviewExt(true);
+                return;
+            }
+
+            const sprites = queuePreviewExt._queueSprites;
+            const t = now / 1000;
+
+            for (let i = 0; i < sprites.length; i++) {
+                const s = sprites[i];
+                const base = queueAnchorsExt[i] || s.base;
+                s.base = base;
+
+                // Small idle walk-like drift around base.
+                // (保持在基准格附近 => 看起来“走动”，但不会跨队列)
+                const dx = Math.sin(t * (1.0 + s.speed * 0.25) + s.phase) * s.wanderAmp;
+                const dy = Math.cos(t * (0.9 + s.speed * 0.22) + s.phase) * (s.wanderAmp * 0.55);
+
+                const posX = base.x + dx;
+                const posY = base.y + dy;
+
+                // Convert tile coords -> pixel coords inside the overlay.
+                const cellStride = EXT_TILE_PX + EXT_TILE_GAP_PX;
+                const leftPx = posX * cellStride + EXT_TILE_PX / 2;
+                const topPx = posY * cellStride + EXT_TILE_PX; // anchor at bottom edge
+
+                s.sprite.style.left = leftPx + 'px';
+                s.sprite.style.top = topPx + 'px';
+            }
+
+            requestAnimationFrame(tickQueuePreviewExt);
+        }
+
+        // Kick animation loop once
+        let queueAnimLoopStarted = false;
+        function ensureQueueAnimLoopExt() {
+            if (queueAnimLoopStarted) return;
+            queueAnimLoopStarted = true;
+            requestAnimationFrame(tickQueuePreviewExt);
+        }
+
+        // ensure loop when init
+        const _oldInitQueuePreviewExt = initQueuePreviewExt;
+        initQueuePreviewExt = function(forceRebuild = false) {
+            _oldInitQueuePreviewExt(forceRebuild);
+            ensureQueueAnimLoopExt();
+        };
+
 
         // ================= ROOMS (IA) =================
         function addNewRoom() {
             const col = ROOM_COLORS[aiRooms.length % ROOM_COLORS.length];
-            aiRooms.push({ id: Date.now(), name: 'Zona '+(aiRooms.length+1), color: col, tiles: [] });
+            var zoneLabel = (typeof t === 'function' ? t('zone_n') : 'Zone {n}').replace('{n}', String(aiRooms.length + 1));
+            aiRooms.push({ id: Date.now(), name: zoneLabel, color: col, tiles: [] });
             if(currentBrushType !== 'room') setMapBrush('room');
             activeRoomId = aiRooms[aiRooms.length-1].id;
             autoSave();
@@ -849,7 +1597,8 @@
         function renderRoomsList() {
             const list = document.getElementById('roomListDashboard');
             list.innerHTML = '';
-            if(aiRooms.length===0) list.innerHTML = `<p class="text-xs text-slate-500 italic text-center mt-4">No hay áreas mapeadas.</p>`;
+            var noAreas = typeof t === 'function' ? t('no_areas_mapped') : 'No areas mapped.';
+            if(aiRooms.length===0) list.innerHTML = '<p class="text-xs text-slate-500 italic text-center mt-4">' + noAreas + '</p>';
 
             aiRooms.forEach(r => {
                 const isSel = (activeRoomId === r.id && currentBrushType === 'room');
@@ -873,10 +1622,78 @@
                         </button>
                     </div>
                     <div class="text-[10px] text-slate-400 flex justify-between items-center px-1">
-                        <span id="roomCount_${r.id}">Celdas: ${r.tiles.length}</span>
-                        ${isSel ? '<span class="text-purple-400 font-bold animate-pulse">● PINTANDO</span>' : ''}
+                        <span id="roomCount_${r.id}">${(typeof t === 'function' ? t('cells') : 'Cells')}: ${r.tiles.length}</span>
+                        ${isSel ? '<span class="text-purple-400 font-bold animate-pulse">● ' + (typeof t === 'function' ? t('painting') : 'PAINTING') + '</span>' : ''}
                     </div>
                 `;
+                list.appendChild(p);
+            });
+        }
+
+        // ================= EXT ROOMS (Bottom Extension) =================
+        function addNewRoomExt() {
+            const col = ROOM_COLORS[aiRoomsExt.length % ROOM_COLORS.length];
+            const zoneLabel = 'Ext Zone ' + (aiRoomsExt.length + 1);
+            aiRoomsExt.push({ id: Date.now() + Math.random(), name: zoneLabel, color: col, tiles: [] });
+            setMapBrush('room');
+            activeRoomIdExt = aiRoomsExt[aiRoomsExt.length - 1].id;
+            autoSave();
+            renderRoomsListExt();
+            renderGridExt();
+        }
+
+        function updateRoomExt(id, val) {
+            const r = aiRoomsExt.find(x => x.id === id);
+            if (r) r.name = val;
+            autoSave();
+        }
+
+        function removeRoomExt(id) {
+            aiRoomsExt = aiRoomsExt.filter(x => x.id !== id);
+            if (activeRoomIdExt === id) activeRoomIdExt = null;
+            if (aiRoomsExt.length > 0 && !activeRoomIdExt) activeRoomIdExt = aiRoomsExt[0].id;
+            autoSave();
+            renderRoomsListExt();
+            renderGridExt();
+        }
+
+        function renderRoomsListExt() {
+            const list = document.getElementById('roomListDashboardExt');
+            if (!list) return;
+
+            list.innerHTML = '';
+            if (aiRoomsExt.length === 0) {
+                list.innerHTML = '<p class="text-xs text-slate-500 italic text-center mt-4">No Ext areas mapped.</p>';
+                return;
+            }
+
+            aiRoomsExt.forEach(r => {
+                const isSel = (activeRoomIdExt === r.id && currentBrushType === 'room');
+                const p = document.createElement('div');
+                p.className = `flex flex-col gap-2 p-3 mb-2 rounded border transition-colors cursor-pointer ${isSel ? 'bg-slate-700 border-purple-400' : 'bg-slate-800 border-slate-600 hover:border-slate-400'}`;
+
+                p.onclick = (e) => {
+                    if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                        setMapBrush('room');
+                        activeRoomIdExt = r.id;
+                        renderRoomsListExt();
+                    }
+                };
+
+                p.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <div class="w-4 h-4 rounded shadow-inner shrink-0" style="background-color: ${r.color}"></div>
+                        <input type="text" value="${r.name}" onchange="updateRoomExt(${r.id}, this.value)" class="flex-1 bg-slate-900 border ${isSel ? 'border-purple-400' : 'border-slate-700'} text-xs px-2 py-1 rounded text-white focus:outline-none" onclick="event.stopPropagation()">
+                        <button onclick="event.stopPropagation(); removeRoomExt(${r.id})" class="text-slate-500 hover:text-red-400 p-1 bg-slate-900 rounded border border-slate-700 shrink-0" title="Remove">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                        </button>
+                    </div>
+                    <div class="text-[10px] text-slate-400 flex justify-between items-center px-1">
+                        <span id="roomCountExt_${r.id}">${(typeof t === 'function' ? t('cells') : 'Cells')}: ${r.tiles.length}</span>
+                        ${isSel ? '<span class="text-purple-400 font-bold animate-pulse">● ' + (typeof t === 'function' ? t('painting') : 'PAINTING') + '</span>' : ''}
+                    </div>
+                `;
+
                 list.appendChild(p);
             });
         }
